@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我 - 博客空间</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <!-- 使用新版统一导航栏工具 -->
+<script src="../js/unified-nav.js"></script>
+    <style>
+        /* 全局样式和CSS变量系统 - 与navigation.html保持一致 */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --text-color: #333;
+            --text-light: #666;
+            --bg-color: #f5f7fa;
+            --card-bg: white;
+            --border-radius: 16px;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(102, 126, 234, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 80% 80%, rgba(118, 75, 162, 0.05) 0%, transparent 20%);
+            background-attachment: fixed;
+            margin: 0;
+            padding: 0;
+            font-family: 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+            color: var(--text-color);
+            line-height: 1.6;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* 导航栏样式 - 优化布局和效果 */
+        .nav-bar {
+            background-color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            padding: 18px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            background-color: rgba(255, 255, 255, 0.98);
+        }
+
+        .nav-bar:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-bar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* 博客主页logo样式增强 */
+        .nav-logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: all 0.3s ease;
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .nav-logo:hover {
+            transform: translateY(-2px);
+            text-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+            background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 标签栏布局优化 */
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 标签样式增强 */
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-light);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            display: inline-block;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-color);
+            background-color: rgba(102, 126, 234, 0.05);
+            transform: translateY(-1px);
+        }
+
+        /* 统一顶部标签下划线高亮样式 */
+        .nav-link.active {
+            color: var(--primary-color);
+            font-weight: 600;
+            background-color: rgba(102, 126, 234, 0.1);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 15%;
+            width: 70%;
+            height: 3px;
+            background: var(--primary-gradient);
+            border-radius: 3px;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .nav-link:hover::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 25%;
+            width: 50%;
+            height: 3px;
+            background: var(--primary-gradient);
+            border-radius: 3px;
+            opacity: 0.7;
+            transform: scaleX(0.9);
+            transform-origin: center;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover:hover::after {
+            transform: scaleX(1);
+            opacity: 1;
+            width: 70%;
+            left: 15%;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: color 0.3s ease;
+        }
+
+        .menu-toggle:hover {
+            color: var(--primary-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+
+        /* 关键修改：使用grid布局确保左右两个框等高 */
+        .profile-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 30px;
+            align-items: start;
+        }
+
+        /* 个人资料卡片样式 */
+        .profile-info {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            min-height: 100%;
+            background-image: linear-gradient(to bottom, white, #f9f9ff);
+        }
+
+        .profile-info:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--primary-color);
+        }
+
+        /* 编辑资料按钮美化 */
+        .edit-profile-btn {
+            margin-top: 10px;
+            padding: 10px 24px;
+            border-radius: 50px;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            background: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .edit-profile-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: all 0.6s ease;
+            z-index: -1;
+        }
+
+        .edit-profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.2);
+            background: white;
+        }
+
+        .edit-profile-btn:hover::before {
+            left: 100%;
+        }
+
+        /* 头像样式优化 */
+        .profile-avatar {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid var(--primary-color);
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .profile-info:hover .profile-avatar {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.25);
+        }
+
+        /* 个人信息样式优化 */
+        .profile-name {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--text-color);
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--text-color), #555);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: all 0.3s ease;
+        }
+
+        .profile-meta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        .profile-signature {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            line-height: 1.6;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        /* 统计信息卡片样式 */
+        .stats-section {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            min-height: 100%;
+            background-image: linear-gradient(to bottom, white, #f9f9ff);
+        }
+
+        .stats-section:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--primary-color);
+        }
+
+        .stats-title {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: var(--text-color);
+            text-align: center;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--text-color), #555);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 数据卡片网格布局 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        /* 数据卡片样式增强 */
+        .stat-card {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #f0f0f0;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary-gradient);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            border-color: var(--primary-color);
+        }
+
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover .stat-value {
+            transform: scale(1.1);
+            text-shadow: 0 4px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        /* 图表容器样式 */
+        .chart-container {
+            width: 100%;
+            height: 300px;
+            border-radius: 12px;
+            background: white;
+            padding: 20px;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        /* 页脚样式美化 - 与navigation.html风格保持一致 */
+        .footer {
+            background-color: white;
+            padding: 30px 20px;
+            text-align: center;
+            border-top: 1px solid #f0f0f0;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            box-shadow: 0 -2px 15px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+            margin-top: 40px;
+        }
+
+        .footer p {
+            margin: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 页脚装饰 */
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary-gradient);
+        }
+
+        /* 响应式设计增强 */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: white;
+                flex-direction: column;
+                padding: 20px;
+                gap: 15px;
+                box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+                z-index: 1000;
+            }
+
+            .nav-links.show {
+                display: flex;
+                animation: slideDown 0.3s ease-out;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            /* 在小屏幕上改为单列布局 */
+            .profile-section {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+            }
+
+            .stat-value {
+                font-size: 2rem;
+            }
+
+            .container {
+                padding: 40px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 15px;
+            }
+
+            .profile-info,
+            .stats-section {
+                padding: 30px 20px;
+            }
+
+            .profile-avatar {
+                width: 150px;
+                height: 150px;
+            }
+
+            .profile-name {
+                font-size: 1.8rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer {
+                padding: 25px 15px;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 编辑资料模态框美化 */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.45);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-hover);
+            width: 90%;
+            max-width: 520px;
+            padding: 28px;
+            transform: scale(0.95);
+            opacity: 0;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .modal.show .modal-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+        
+        /* 模态框装饰 */
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+        
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .modal-title {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            padding: 4px;
+            border-radius: 50%;
+        }
+        
+        .modal-close:hover {
+            color: var(--primary-color);
+            background-color: #f8f9ff;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px 20px;
+        }
+        
+        .form-grid .full {
+            grid-column: 1 / -1;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-color);
+            font-size: 0.95rem;
+        }
+        
+        .form-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background-color: white;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(102,126,234,.12);
+        }
+        
+        .modal-actions {
+            margin-top: 24px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding-top: 20px;
+            border-top: 1px solid #f0f0f0;
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: var(--text-light);
+            border: 1px solid #e0e0e0;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: #e9ecef;
+            border-color: #d0d0d0;
+        }
+        
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: all 0.5s ease;
+        }
+        
+        .btn-primary:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="nav-bar">
+        <div class="nav-bar-container">
+            <a href="navigation.html" class="nav-logo">博客主页</a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="my.html" class="nav-link active">关于我</a></li>
+                <li><a href="journey.html" class="nav-link">旅行足迹</a></li>
+                <li><a href="photo.html" class="nav-link">照片相册</a></li>
+                <li><a href="book.html" class="nav-link">读书笔记</a></li>
+                <li><a href="hobby.html" class="nav-link">兴趣爱好</a></li>
+                <li><a href="pet.html" class="nav-link">宠物乐园</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- 个人资料区域 -->
+        <section class="profile-section">
+            <div class="profile-info">
+                <img src="../assets/images/head.jpg" alt="个人头像" class="profile-avatar">
+                <h1 class="profile-name">雁声</h1>
+                <div class="profile-meta">
+                    <span>1993年7月1日</span>
+                    <span>杭州</span>
+                </div>
+                <p class="profile-signature">
+                    To be NO.1
+                </p>
+                <button id="editProfileBtn" class="edit-profile-btn" aria-label="编辑资料">编辑资料</button>
+            </div>
+
+            <!-- 数据统计区域 -->
+            <div class="stats-section">
+                <h2 class="stats-title">我的成长数据</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="journeyCount">0</div>
+                        <div class="stat-label">旅行足迹</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="photoCount">0</div>
+                        <div class="stat-label">照片数量</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="bookCount">0</div>
+                        <div class="stat-label">阅读书籍</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="hobbyCount">0</div>
+                        <div class="stat-label">兴趣爱好</div>
+                    </div>
+                </div>
+                <!-- 已删除柱形图 -->
+            </div>
+        </section>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2023 个人成长空间. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <!-- 编辑资料模态框 -->
+    <div class="modal" id="editProfileModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="editTitle" class="modal-title">编辑个人资料</h3>
+                <button class="modal-close" id="closeEditModal" aria-label="关闭">&times;</button>
+            </div>
+            <form id="editProfileForm">
+                <div class="form-grid">
+                    <div class="full">
+                        <label class="form-label" for="editAvatar">头像</label>
+                        <input class="form-input" id="editAvatar" name="avatar" type="file" accept="image/*">
+                    </div>
+                    <div>
+                        <label class="form-label" for="editName">姓名</label>
+                        <input class="form-input" id="editName" name="name" required>
+                    </div>
+                    <div>
+                        <label class="form-label" for="editCity">城市</label>
+                        <input class="form-input" id="editCity" name="city" required>
+                    </div>
+                    <div>
+                        <label class="form-label" for="editBirthday">生日</label>
+                        <input class="form-input" id="editBirthday" name="birthday" placeholder="YYYY年M月D日" required>
+                    </div>
+                    <div class="full">
+                        <label class="form-label" for="editSignature">个性签名</label>
+                        <input class="form-input" id="editSignature" name="signature">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelEdit">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 移除对不存在的menuToggle元素的引用
+            // 下面的代码已被注释掉，因为HTML中没有menuToggle元素
+            /* const menuToggle = document.getElementById('menuToggle');
+            const navLinks = document.getElementById('navLinks');
+            
+            menuToggle.addEventListener('click', function() {
+                navLinks.classList.toggle('show');
+            }); */
+
+            // 加载并显示统计数据
+            function loadStatsData() {
+                // 尝试从localStorage获取数据，如果没有则使用默认值
+                let journeyCount = localStorage.getItem('journeyCount');
+                let photoCount = localStorage.getItem('photoCount');
+                let bookCount = localStorage.getItem('bookCount');
+                let hobbyCount = localStorage.getItem('hobbyCount');
+                
+                // 如果没有保存的数据，使用默认值
+                if (!journeyCount) journeyCount = 9;
+                if (!photoCount) photoCount = 33;
+                if (!bookCount) bookCount = 10;
+                if (!hobbyCount) hobbyCount = 21;
+                
+                // 更新统计数据显示
+                document.getElementById('journeyCount').textContent = journeyCount;
+                document.getElementById('photoCount').textContent = photoCount;
+                document.getElementById('bookCount').textContent = bookCount;
+                document.getElementById('hobbyCount').textContent = hobbyCount;
+            }
+
+            // 从localStorage加载数据并渲染页面信息
+            function loadUserData() {
+                // 个人资料数据加载
+                const profile = JSON.parse(localStorage.getItem('profile') || '{}');
+                if (profile.name) {
+                    document.querySelector('.profile-name').textContent = profile.name;
+                }
+                if (profile.city || profile.birthday) {
+                    const meta = document.querySelector('.profile-meta');
+                    meta.innerHTML = '';
+                    if (profile.birthday) meta.insertAdjacentHTML('beforeend', `<span>${profile.birthday}</span>`);
+                    if (profile.city) meta.insertAdjacentHTML('beforeend', `<span>${profile.city}</span>`);
+                }
+                if (profile.signature) {
+                    document.querySelector('.profile-signature').textContent = profile.signature;
+                }
+                if (profile.avatar) {
+                    const avatarImg = document.querySelector('.profile-avatar');
+                    if (avatarImg) avatarImg.src = profile.avatar;
+                }
+
+                // 加载统计数据
+                loadStatsData();
+            }
+
+            // 打开/关闭编辑模态框
+            const editBtn = document.getElementById('editProfileBtn');
+            const editModal = document.getElementById('editProfileModal');
+            const closeEditModal = document.getElementById('closeEditModal');
+            const cancelEdit = document.getElementById('cancelEdit');
+            const editForm = document.getElementById('editProfileForm');
+            const editAvatarInput = document.getElementById('editAvatar');
+            let selectedAvatarDataUrl = null;
+
+            function openEditModal() {
+                // 预填现有信息
+                const name = document.querySelector('.profile-name').textContent.trim();
+                const metaSpans = Array.from(document.querySelectorAll('.profile-meta span')).map(s=>s.textContent.trim());
+                const signature = document.querySelector('.profile-signature').textContent.trim();
+
+                document.getElementById('editName').value = name || '';
+                document.getElementById('editBirthday').value = metaSpans[0] || '';
+                document.getElementById('editCity').value = metaSpans[1] || '';
+                document.getElementById('editSignature').value = signature || '';
+
+                editModal.classList.add('show');
+            }
+
+            function closeEdit() {
+                editModal.classList.remove('show');
+            }
+
+            editBtn.addEventListener('click', openEditModal);
+            closeEditModal.addEventListener('click', closeEdit);
+            cancelEdit.addEventListener('click', closeEdit);
+            editModal.addEventListener('click', function(e){ if(e.target === editModal){ closeEdit(); } });
+
+            // 头像选择与预览
+            editAvatarInput.addEventListener('change', function(){
+                const file = this.files && this.files[0];
+                if (!file) { selectedAvatarDataUrl = null; return; }
+                if (!file.type.match(/^image\//)) { alert('请选择图片文件'); this.value=''; return; }
+                const reader = new FileReader();
+                reader.onload = function(e){
+                    selectedAvatarDataUrl = e.target.result;
+                    const avatarImg = document.querySelector('.profile-avatar');
+                    if (avatarImg && selectedAvatarDataUrl) {
+                        avatarImg.src = selectedAvatarDataUrl; // 即时预览
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // 保存编辑
+            editForm.addEventListener('submit', function(e){
+                e.preventDefault();
+                // 校验生日格式 YYYY年M月D日
+                const birthdayValue = document.getElementById('editBirthday').value.trim();
+                const birthdayReg = /^\d{4}年\d{1,2}月\d{1,2}日$/;
+                if (birthdayValue && !birthdayReg.test(birthdayValue)) {
+                    alert('生日格式需为：YYYY年M月D日，例如 1993年7月1日');
+                    document.getElementById('editBirthday').focus();
+                    return;
+                }
+
+                const existingProfile = JSON.parse(localStorage.getItem('profile') || '{}');
+                const profile = {
+                    name: document.getElementById('editName').value.trim(),
+                    city: document.getElementById('editCity').value.trim(),
+                    birthday: birthdayValue,
+                    signature: document.getElementById('editSignature').value.trim(),
+                    avatar: selectedAvatarDataUrl || existingProfile.avatar || null
+                };
+                localStorage.setItem('profile', JSON.stringify(profile));
+
+                // 实时更新界面
+                document.querySelector('.profile-name').textContent = profile.name || '未命名';
+                const meta = document.querySelector('.profile-meta');
+                meta.innerHTML = '';
+                if (profile.birthday) meta.insertAdjacentHTML('beforeend', `<span>${profile.birthday}</span>`);
+                if (profile.city) meta.insertAdjacentHTML('beforeend', `<span>${profile.city}</span>`);
+                document.querySelector('.profile-signature').textContent = profile.signature || '';
+                if (profile.avatar) {
+                    document.querySelector('.profile-avatar').src = profile.avatar;
+                }
+
+                closeEdit();
+            });
+
+            // 加载用户数据
+            loadUserData();
+        });
+    </script>
+</body>
+</html>

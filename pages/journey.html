@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅行足迹 - 个人成长空间</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <!-- 使用新版统一导航栏工具 -->
+<script src="../js/unified-nav.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        /* 全局样式和CSS变量系统 - 与my.html保持一致 */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --text-color: #333;
+            --text-light: #666;
+            --bg-color: #f5f7fa;
+            --card-bg: white;
+            --border-radius: 16px;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        /* 旅程页面特有样式 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+
+        .journey-controls {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+
+        .add-journey-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .province-input {
+            padding: 10px 20px;
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius-large);
+            font-size: 1rem;
+            width: 250px;
+            transition: all var(--transition);
+        }
+
+        .province-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .map-container {
+            background-color: var(--card-background);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 40px;
+        }
+
+        .map-wrapper {
+            width: 100%;
+            height: 600px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            background-color: #f8f9fa;
+            position: relative;
+        }
+
+        /* 地图加载进度条样式 */
+        .map-loading-progress {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            max-width: 400px;
+            z-index: 1000;
+            text-align: center;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #667eea;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.2) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0.2) 75%, transparent 75%, transparent);
+            background-size: 20px 20px;
+            animation: progressAnimation 1s linear infinite;
+        }
+
+        .progress-text {
+            font-size: 14px;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        @keyframes progressAnimation {
+            0% {
+                background-position: 0 0;
+            }
+            100% {
+                background-position: 20px 0;
+            }
+        }
+
+        .journey-list {
+            background-color: var(--card-background);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .journey-list h2 {
+            margin-bottom: 30px;
+            color: var(--text-color);
+            font-size: 1.8rem;
+        }
+
+        .journey-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .journey-card {
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            transition: all var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .journey-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--box-shadow-hover);
+            border-color: var(--primary-color);
+        }
+
+        .journey-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .journey-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+            color: var(--light-text);
+            font-size: 0.9rem;
+        }
+
+        .journey-desc {
+            color: var(--text-color);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .journey-rating {
+            color: var(--accent-color);
+            font-size: 1.2rem;
+        }
+
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--card-background);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: var(--box-shadow-hover);
+            position: relative;
+            animation: modalFadeIn var(--transition);
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--light-text);
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            transition: all var(--transition);
+        }
+
+        .modal-close:hover {
+            background-color: #f8f9fa;
+            color: var(--text-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: all var(--transition);
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+
+
+            .journey-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .add-journey-form {
+                flex-direction: column;
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .province-input {
+                width: 100%;
+            }
+
+            .map-wrapper {
+                height: 400px;
+            }
+
+            .journey-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            .map-container,
+            .journey-list {
+                padding: 20px 15px;
+            }
+
+            .modal-content {
+                padding: 30px 20px;
+                margin: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn-primary,
+            .btn-secondary {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+
+        <!-- 控制区域 -->
+        <div class="journey-controls">
+            <form class="add-journey-form" id="addJourneyForm">
+                <input type="text" class="province-input" id="provinceInput" placeholder="输入省份名称" required>
+                <button type="submit" class="btn-primary">添加旅程</button>
+            </form>
+        </div>
+
+        <!-- 地图区域 -->
+        <div class="map-container">
+            <div class="map-wrapper" id="mapWrapper"></div>
+        </div>
+
+        <!-- 旅程列表 -->
+        <div class="journey-list">
+            <h2>我的旅程记录</h2>
+            <div class="journey-grid" id="journeyGrid">
+                <!-- 旅程卡片会通过JavaScript动态生成 -->
+                <div class="no-journeys" id="noJourneys">
+                    <p>暂无旅程记录，添加你的第一个旅程吧！</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加旅程模态框 -->
+    <div class="modal" id="journeyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>添加旅程</h2>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <form id="journeyForm">
+                <div class="form-group">
+                    <label for="journeyProvince">省份</label>
+                    <input type="text" id="journeyProvince" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="journeyDate">旅行时间</label>
+                    <input type="text" id="journeyDate" placeholder="例如：2023年5月" required>
+                </div>
+                <div class="form-group">
+                    <label for="journeyRating">喜欢程度</label>
+                    <select id="journeyRating" required>
+                        <option value="1">⭐ 1星</option>
+                        <option value="2">⭐⭐ 2星</option>
+                        <option value="3">⭐⭐⭐ 3星</option>
+                        <option value="4">⭐⭐⭐⭐ 4星</option>
+                        <option value="5">⭐⭐⭐⭐⭐ 5星</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="journeyDesc">旅程描述</label>
+                    <textarea id="journeyDesc" rows="4" placeholder="分享你的旅行感受和经历..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="cancelForm">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2023 个人成长空间. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 移动端菜单切换
+            const menuToggle = document.getElementById('menuToggle');
+            const navLinks = document.getElementById('navLinks');
+            
+            // 检查menuToggle元素是否存在，然后再添加事件监听器
+            if (menuToggle && navLinks) {
+                menuToggle.addEventListener('click', function() {
+                    navLinks.classList.toggle('show');
+                });
+            }
+
+            // 模态框相关元素
+            const journeyModal = document.getElementById('journeyModal');
+            const closeModal = document.getElementById('closeModal');
+            const cancelForm = document.getElementById('cancelForm');
+            const journeyForm = document.getElementById('journeyForm');
+            const addJourneyForm = document.getElementById('addJourneyForm');
+            const provinceInput = document.getElementById('provinceInput');
+            const journeyProvince = document.getElementById('journeyProvince');
+            const journeyGrid = document.getElementById('journeyGrid');
+            const noJourneys = document.getElementById('noJourneys');
+
+            // 中国省份列表（用于验证输入）
+            const provinces = [
+                '北京', '天津', '河北', '山西', '内蒙古', '辽宁', '吉林', '黑龙江',
+                '上海', '江苏', '浙江', '安徽', '福建', '江西', '山东', '河南',
+                '湖北', '湖南', '广东', '广西', '海南', '重庆', '四川', '贵州',
+                '云南', '西藏', '陕西', '甘肃', '青海', '宁夏', '新疆', '台湾',
+                '香港', '澳门'
+            ];
+
+            // 从localStorage加载旅程数据
+            let journeyData = JSON.parse(localStorage.getItem('journeyData') || '[]');
+
+            // 更新数据统计
+            function updateJourneyCount() {
+                localStorage.setItem('journeyCount', journeyData.length);
+            }
+
+            // 渲染旅程卡片
+            function renderJourneyCards() {
+                // 清空当前列表
+                journeyGrid.innerHTML = '';
+
+                // 检查是否有旅程数据
+                if (journeyData.length === 0) {
+                    journeyGrid.innerHTML = '<div class="no-journeys" id="noJourneys"><p>暂无旅程记录，添加你的第一个旅程吧！</p></div>';
+                    return;
+                }
+
+                // 遍历数据创建卡片
+                journeyData.forEach(function(journey) {
+                    const card = document.createElement('div');
+                    card.className = 'journey-card';
+
+                    // 创建评分星星
+                    let stars = '';
+                    for (let i = 0; i < parseInt(journey.rating); i++) {
+                        stars += '⭐';
+                    }
+
+                    // 设置卡片内容
+                    card.innerHTML = `
+                        <h3>${journey.province}</h3>
+                        <div class="journey-meta">
+                            <span>${journey.date}</span>
+                            <span class="journey-rating">${stars}</span>
+                        </div>
+                        ${journey.description ? `<p class="journey-desc">${journey.description}</p>` : ''}
+                    `;
+
+                    // 添加到网格
+                    journeyGrid.appendChild(card);
+                });
+            }
+
+            // 初始化ECharts地图
+            function initMap() {
+                // 显示加载进度条
+                const mapWrapper = document.getElementById('mapWrapper');
+                mapWrapper.innerHTML = `
+                    <div class="map-loading-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-text">加载中...</div>
+                    </div>
+                `;
+
+                const progressFill = document.querySelector('.progress-fill');
+                const progressText = document.querySelector('.progress-text');
+
+                // 模拟加载进度
+                let progress = 0;
+                const progressInterval = setInterval(function() {
+                    progress += Math.random() * 20;
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(progressInterval);
+                        
+                        // 加载完成后初始化地图
+                        setTimeout(function() {
+                            createMap();
+                        }, 500);
+                    }
+                    progressFill.style.width = `${progress}%`;
+                    progressText.textContent = `加载中... ${Math.floor(progress)}%`;
+                }, 300);
+            }
+
+            // 创建地图
+            function createMap() {
+                const mapWrapper = document.getElementById('mapWrapper');
+                mapWrapper.innerHTML = '';
+
+                // 初始化ECharts实例
+                const myChart = echarts.init(mapWrapper);
+
+                // 配置选项
+                const option = {
+                    backgroundColor: '#ffffff',
+                    title: {
+                        text: '我的旅行足迹',
+                        left: 'center',
+                        top: 20,
+                        textStyle: {
+                            fontSize: 20,
+                            fontWeight: 'bold'
+                        }
+                    },
+                    tooltip: {
+                        trigger: 'item'
+                    },
+                    legend: {
+                        orient: 'horizontal',
+                        bottom: 10,
+                        data: ['已访问', '计划访问']
+                    },
+                    visualMap: {
+                        show: false,
+                        min: 0,
+                        max: 100,
+                        left: 'left',
+                        top: 'bottom',
+                        text: ['高', '低'],
+                        calculable: true,
+                        inRange: {
+                            color: ['#e0f2fe', '#3b82f6', '#1d4ed8']
+                        }
+                    },
+                    series: [{
+                        name: '中国地图',
+                        type: 'map',
+                        map: 'china',
+                        roam: true,
+                        label: {
+                            show: true,
+                            fontSize: 10
+                        },
+                        emphasis: {
+                            label: {
+                                show: true,
+                                fontSize: 12,
+                                fontWeight: 'bold'
+                            },
+                            itemStyle: {
+                                areaColor: '#ffcc00'
+                            }
+                        },
+                        data: []
+                    }]
+                };
+
+                // 设置地图数据
+                const mapData = provinces.map(province => {
+                    // 检查是否已访问该省份
+                    const visited = journeyData.some(journey => journey.province === province);
+                    return {
+                        name: province,
+                        value: visited ? 100 : 0,
+                        itemStyle: {
+                            areaColor: visited ? '#667eea' : '#e0f2fe'
+                        }
+                    };
+                });
+
+                option.series[0].data = mapData;
+
+                // 设置图表选项
+                myChart.setOption(option);
+
+                // 监听窗口大小变化，调整图表大小
+                window.addEventListener('resize', function() {
+                    myChart.resize();
+                });
+
+                // 点击省份弹出添加旅程对话框
+                myChart.on('click', function(params) {
+                    // 检查是否已添加该省份的旅程
+                    const hasJourney = journeyData.some(journey => journey.province === params.name);
+                    if (!hasJourney) {
+                        // 设置省份名称
+                        journeyProvince.value = params.name;
+                        // 显示模态框
+                        journeyModal.classList.add('show');
+                    }
+                });
+            }
+
+            // 打开模态框
+            addJourneyForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const province = provinceInput.value.trim();
+                
+                // 检查省份是否在列表中
+                if (!provinces.includes(province)) {
+                    alert('请输入有效的中国省份名称！');
+                    return;
+                }
+                
+                // 检查是否已添加该省份的旅程
+                const hasJourney = journeyData.some(journey => journey.province === province);
+                if (hasJourney) {
+                    alert('你已经添加过该省份的旅程了！');
+                    return;
+                }
+                
+                // 设置省份名称
+                journeyProvince.value = province;
+                // 清空输入框
+                provinceInput.value = '';
+                // 显示模态框
+                journeyModal.classList.add('show');
+            });
+
+            // 关闭模态框
+            closeModal.addEventListener('click', function() {
+                journeyModal.classList.remove('show');
+            });
+
+            cancelForm.addEventListener('click', function() {
+                journeyModal.classList.remove('show');
+            });
+
+            // 点击模态框外部关闭
+            window.addEventListener('click', function(e) {
+                if (e.target === journeyModal) {
+                    journeyModal.classList.remove('show');
+                }
+            });
+
+            // 提交旅程表单
+            journeyForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const province = journeyProvince.value;
+                const date = document.getElementById('journeyDate').value.trim();
+                const rating = document.getElementById('journeyRating').value;
+                const description = document.getElementById('journeyDesc').value.trim();
+                
+                // 验证日期
+                if (!date) {
+                    alert('请输入旅行时间！');
+                    return;
+                }
+                
+                // 添加新旅程
+                journeyData.push({
+                    province,
+                    date,
+                    rating,
+                    description
+                });
+                
+                // 保存到localStorage
+                localStorage.setItem('journeyData', JSON.stringify(journeyData));
+                
+                // 更新数据统计
+                updateJourneyCount();
+                
+                // 重新渲染卡片和地图
+                renderJourneyCards();
+                createMap();
+                
+                // 关闭模态框
+                journeyModal.classList.remove('show');
+                
+                // 清空表单
+                journeyForm.reset();
+                
+                // 显示成功提示
+                alert('旅程添加成功！');
+            });
+
+            // 初始化页面
+            renderJourneyCards();
+            initMap();
+        });
+    </script>
+</body>
+</html>

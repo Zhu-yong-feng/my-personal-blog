@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>照片相册 - 个人成长空间</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <!-- 使用新版统一导航栏工具 -->
+<script src="../js/unified-nav.js"></script>
+    <style>
+        /* 全局样式和CSS变量系统 - 与my.html保持一致 */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --text-color: #333;
+            --text-light: #666;
+            --bg-color: #f5f7fa;
+            --card-bg: white;
+            --border-radius: 16px;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(102, 126, 234, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 80% 80%, rgba(118, 75, 162, 0.05) 0%, transparent 20%);
+            background-attachment: fixed;
+            margin: 0;
+            padding: 0;
+            font-family: 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* 导航栏样式 - 与my.html保持一致 */
+        .nav-bar {
+            background-color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            padding: 18px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            background-color: rgba(255, 255, 255, 0.98);
+        }
+
+        .nav-bar:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-bar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* 博客主页logo样式增强 */
+        .nav-logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: all 0.3s ease;
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .nav-logo:hover {
+            transform: translateY(-2px);
+            text-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+            background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 标签栏布局优化 */
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 标签样式增强 */
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-light);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            display: inline-block;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-color);
+            background-color: rgba(102, 126, 234, 0.05);
+            transform: translateY(-1px);
+        }
+
+        /* 统一顶部标签下划线高亮样式 */
+        .nav-link.active {
+            color: var(--primary-color);
+            font-weight: 600;
+            background-color: rgba(102, 126, 234, 0.1);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 15%;
+            width: 70%;
+            height: 3px;
+            background: var(--primary-gradient);
+            border-radius: 3px;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .nav-link:hover::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 25%;
+            width: 50%;
+            height: 3px;
+            background: var(--primary-gradient);
+            border-radius: 3px;
+            opacity: 0.7;
+            transform: scaleX(0.9);
+            transform-origin: center;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover:hover::after {
+            transform: scaleX(1);
+            opacity: 1;
+            width: 70%;
+            left: 15%;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: color 0.3s ease;
+        }
+
+        .menu-toggle:hover {
+            color: var(--primary-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+
+        .photo-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .photo-header h1 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .photo-header p {
+            color: #666;
+            font-size: 1.2rem;
+        }
+
+        /* 相册分类标签 */
+        .album-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px 0 30px 0;
+            gap: 10px;
+        }
+
+        .tag {
+            padding: 8px 15px;
+            background-color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            border: 2px solid #ddd;
+        }
+
+        .tag:hover,
+        .tag.active {
+            background-color: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        /* 相册瀑布流布局 */
+        .gallery-container {
+            column-count: 3;
+            column-gap: 20px;
+            padding: 20px 0;
+        }
+
+        @media (max-width: 1024px) {
+            .gallery-container {
+                column-count: 2;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .gallery-container {
+                column-count: 1;
+            }
+        }
+
+        .gallery-item {
+            break-inside: avoid;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            background-color: white;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .gallery-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            cursor: pointer;
+        }
+
+        .gallery-caption {
+            padding: 15px;
+            background-color: white;
+        }
+
+        .gallery-caption h3 {
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+            color: #333;
+        }
+
+        .gallery-caption p {
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .gallery-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* 点赞按钮样式 */
+        .like-btn {
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: color 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .like-btn:hover {
+            color: #e74c3c;
+        }
+
+        .like-btn.liked {
+            color: #e74c3c;
+        }
+
+        .like-btn i {
+            margin-right: 5px;
+        }
+
+        /* 加载更多区域 */
+            .load-more {
+                text-align: center;
+                padding: 40px 0;
+            }
+
+            /* 上传区域样式 */
+            .upload-section {
+                margin: 30px 0;
+                text-align: center;
+            }
+
+            .upload-button {
+                background-color: #667eea;
+                color: white;
+                border: none;
+                padding: 12px 30px;
+                border-radius: 30px;
+                cursor: pointer;
+                font-size: 1rem;
+                font-weight: 600;
+                transition: all 0.3s ease;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+            }
+
+            .upload-button:hover {
+                background-color: #5a67d8;
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            }
+
+            .upload-button i {
+                font-size: 1.2rem;
+            }
+
+            .upload-form {
+                background-color: white;
+                padding: 30px;
+                border-radius: 15px;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+                margin-top: 20px;
+                text-align: left;
+            }
+
+            .upload-form.hidden {
+                display: none;
+            }
+
+            .upload-form input[type="file"],
+            .upload-form input[type="text"],
+            .upload-form textarea,
+            .upload-form select {
+                width: 100%;
+                padding: 12px;
+                margin-bottom: 15px;
+                border: 2px solid #ddd;
+                border-radius: 8px;
+                font-size: 1rem;
+                transition: border-color 0.3s ease;
+                box-sizing: border-box;
+            }
+
+            .upload-form input[type="file"]:focus,
+            .upload-form input[type="text"]:focus,
+            .upload-form textarea:focus,
+            .upload-form select:focus {
+                outline: none;
+                border-color: #667eea;
+            }
+
+            .form-actions {
+                display: flex;
+                gap: 10px;
+                justify-content: flex-end;
+                margin-top: 20px;
+            }
+
+            .form-actions button {
+                padding: 10px 20px;
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+                font-size: 0.9rem;
+                font-weight: 600;
+                transition: all 0.3s ease;
+            }
+
+            #submitUpload {
+                background-color: #667eea;
+                color: white;
+            }
+
+            #submitUpload:hover {
+                background-color: #5a67d8;
+            }
+
+            #cancelUpload {
+                background-color: #f5f5f5;
+                color: #666;
+            }
+
+            #cancelUpload:hover {
+                background-color: #e0e0e0;
+            }
+
+        .loading {
+            display: inline-block;
+            padding: 15px 30px;
+            background-color: #667eea;
+            color: white;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .loading:hover {
+            background-color: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        /* 模态框大图查看样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 90vh;
+            position: relative;
+            animation: zoomIn 0.3s ease;
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-img {
+            width: 100%;
+            height: auto;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .modal-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 2.5rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            z-index: 2100;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: #667eea;
+        }
+
+        /* 加载动画 */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: white;
+                flex-direction: column;
+                padding: 20px;
+                gap: 15px;
+                box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+            }
+
+            .nav-links.show {
+                display: flex;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .container {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="nav-bar">
+        <div class="nav-bar-container">
+            <a href="navigation.html" class="nav-logo">博客主页</a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="my.html" class="nav-link">关于我</a></li>
+                <li><a href="journey.html" class="nav-link">旅行足迹</a></li>
+                <li><a href="photo.html" class="nav-link active">照片相册</a></li>
+                <li><a href="book.html" class="nav-link">读书笔记</a></li>
+                <li><a href="hobby.html" class="nav-link">兴趣爱好</a></li>
+                <li><a href="pet.html" class="nav-link">宠物乐园</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+            <!-- 相册分类标签 -->
+            <div class="album-tags">
+                <span class="tag active" data-tag="all">全部</span>
+                <span class="tag" data-tag="travel">旅行</span>
+                <span class="tag" data-tag="food">美食</span>
+                <span class="tag" data-tag="landscape">风景</span>
+                <span class="tag" data-tag="people">人物</span>
+                <span class="tag" data-tag="pet">宠物</span>
+                <span class="tag" data-tag="liked">已点赞</span>
+            </div>
+
+            <!-- 图片上传表单 -->
+            <div class="upload-section">
+                <button id="uploadBtn" class="upload-button">
+                    <i>+</i> 上传照片
+                </button>
+                
+                <div id="uploadForm" class="upload-form hidden">
+                    <input type="file" id="imageUpload" accept="image/*" required>
+                    <input type="text" id="photoTitle" placeholder="照片标题" required>
+                    <textarea id="photoDescription" placeholder="照片描述" rows="2"></textarea>
+                    <select id="photoTag" required>
+                        <option value="">选择分类</option>
+                        <option value="travel">旅行</option>
+                        <option value="food">美食</option>
+                        <option value="landscape">风景</option>
+                        <option value="people">人物</option>
+                        <option value="pet">宠物</option>
+                    </select>
+                    <div class="form-actions">
+                        <button type="button" id="submitUpload">上传</button>
+                        <button type="button" id="cancelUpload">取消</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 相册瀑布流 -->
+            <div class="gallery-container" id="galleryContainer">
+                <!-- 相册项会通过JavaScript动态生成 -->
+            </div>
+
+            <!-- 加载更多 -->
+            <div class="load-more" id="loadMore">
+                <div class="loading">加载更多</div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 个人成长空间. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <!-- 模态框 -->
+    <div class="modal" id="modal">
+        <div class="modal-header">
+            <button class="close-modal" id="closeModal">&times;</button>
+        </div>
+        <div class="modal-content">
+            <img src="" alt="大图预览" class="modal-img" id="modalImg">
+            <div class="modal-caption" id="modalCaption"></div>
+        </div>
+        <!-- 模态框底部操作按钮 -->
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="editPhotoBtn">
+                <i class="edit-icon">✏️</i> 编辑
+            </button>
+            <button class="btn btn-danger" id="deletePhotoBtn">
+                <i class="delete-icon">🗑️</i> 删除
+            </button>
+        </div>
+        <!-- 编辑表单 (默认隐藏) -->
+        <div class="edit-form-container hidden" id="editFormContainer">
+            <h3>编辑照片信息</h3>
+            <input type="text" id="editTitle" class="form-input" placeholder="照片标题">
+            <textarea id="editDescription" class="form-textarea" placeholder="照片描述"></textarea>
+            <div class="edit-form-actions">
+                <button class="btn btn-secondary" id="cancelEditBtn">取消</button>
+                <button class="btn btn-primary" id="saveEditBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 默认相册数据 - 不保存到localStorage，仅做临时展示
+            const defaultPhotos = [
+                {
+                    id: 1,
+                    title: '山间云海',
+                    description: '在黄山拍摄的壮丽云海景观，宛如仙境。',
+                    date: '2023-05-15',
+                    tag: 'travel',
+                    image: 'https://picsum.photos/id/1015/600/800',
+                    likes: 28,
+                    liked: false
+                },
+                {
+                    id: 2,
+                    title: '湖光山色',
+                    description: '清晨的湖面平静如镜，倒映着周围的山峦。',
+                    date: '2023-04-22',
+                    tag: 'landscape',
+                    image: 'https://picsum.photos/id/1018/600/400',
+                    likes: 42,
+                    liked: false
+                },
+                {
+                    id: 3,
+                    title: '精致料理',
+                    description: '在米其林餐厅品尝的精致美食，色香味俱全。',
+                    date: '2023-03-10',
+                    tag: 'food',
+                    image: 'https://picsum.photos/id/1080/600/600',
+                    likes: 36,
+                    liked: false
+                },
+                {
+                    id: 4,
+                    title: '我的伙伴',
+                    description: '我可爱的宠物狗豆豆，总是给我带来欢乐。',
+                    date: '2023-02-05',
+                    tag: 'pet',
+                    image: 'https://picsum.photos/id/237/600/500',
+                    likes: 58,
+                    liked: false
+                },
+                {
+                    id: 5,
+                    title: '幸福时刻',
+                    description: '与家人共度的美好时光，留下珍贵的回忆。',
+                    date: '2023-01-20',
+                    tag: 'people',
+                    image: 'https://picsum.photos/id/1027/600/700',
+                    likes: 45,
+                    liked: false
+                },
+                {
+                    id: 6,
+                    title: '城市夜景',
+                    description: '北京的夜景灯火辉煌，展现大都市的魅力。',
+                    date: '2022-12-15',
+                    tag: 'travel',
+                    image: 'https://picsum.photos/id/1031/600/450',
+                    likes: 32,
+                    liked: false
+                },
+                {
+                    id: 7,
+                    title: '森林探险',
+                    description: '深入原始森林，感受大自然的宁静与神秘。',
+                    date: '2022-11-08',
+                    tag: 'landscape',
+                    image: 'https://picsum.photos/id/1036/600/750',
+                    likes: 39,
+                    liked: false
+                },
+                {
+                    id: 8,
+                    title: '午后咖啡',
+                    description: '在咖啡馆享受悠闲的午后时光，品味香浓咖啡。',
+                    date: '2022-10-25',
+                    tag: 'food',
+                    image: 'https://picsum.photos/id/1080/600/550',
+                    likes: 27,
+                    liked: false
+                },
+                {
+                    id: 9,
+                    title: '慵懒时光',
+                    description: '我家猫咪享受阳光的慵懒时刻，可爱极了。',
+                    date: '2022-09-15',
+                    tag: 'pet',
+                    image: 'https://picsum.photos/id/40/600/500',
+                    likes: 52,
+                    liked: false
+                }
+            ];
+            
+            // 使用默认数据作为初始值，不进行本地存储
+            let photoData = [...defaultPhotos];
+            // 获取页面元素
+            const galleryContainer = document.getElementById('galleryContainer');
+            const modal = document.getElementById('modal');
+            const modalImg = document.getElementById('modalImg');
+            const modalCaption = document.getElementById('modalCaption');
+            const closeModal = document.getElementById('closeModal');
+            const loadMore = document.getElementById('loadMore');
+            const tags = document.querySelectorAll('.tag');
+            const menuToggle = document.getElementById('menuToggle');
+            const navLinks = document.getElementById('navLinks');
+
+            let isLoading = false;
+            let currentPage = 1;
+            const photosPerPage = 9;
+
+            // 移动端菜单切换
+            menuToggle.addEventListener('click', function() {
+                navLinks.classList.toggle('show');
+            });
+
+            // 临时数据处理函数 - 不再保存到localStorage
+            function savePhotoData() {
+                // 仅保留函数结构，不执行任何存储操作
+                // 所有数据仅在内存中临时保存
+            }
+
+            // 渲染相册
+            function renderGallery(filter = 'all') {
+                galleryContainer.innerHTML = '';
+
+                // 筛选照片
+                let filteredPhotos;
+                if (filter === 'all') {
+                    filteredPhotos = photoData;
+                } else if (filter === 'liked') {
+                    // 筛选已点赞的照片
+                    filteredPhotos = photoData.filter(photo => photo.liked);
+                } else {
+                    // 按标签筛选
+                    filteredPhotos = photoData.filter(photo => photo.tag === filter);
+                }
+
+                // 渲染每个照片项
+                filteredPhotos.forEach(photo => {
+                    const galleryItem = document.createElement('div');
+                    galleryItem.className = 'gallery-item';
+                    galleryItem.setAttribute('data-tag', photo.tag);
+                    galleryItem.setAttribute('data-id', photo.id);
+
+                    galleryItem.innerHTML = `
+                        <img src="${photo.image}" alt="${photo.title}" class="gallery-img">
+                        <div class="gallery-caption">
+                            <h3>${photo.title}</h3>
+                            <p>${photo.description}</p>
+                            <div class="gallery-meta">
+                                <span>${photo.date}</span>
+                                <button class="like-btn ${photo.liked ? 'liked' : ''}" data-id="${photo.id}">
+                                    <i>♥</i>
+                                    <span class="like-count">${photo.likes}</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+
+                    // 添加点击事件查看大图
+                    const img = galleryItem.querySelector('.gallery-img');
+                    img.addEventListener('click', function() {
+                        openModal(photo); // 传递完整的照片对象
+                    });
+
+                    // 添加点赞事件
+                    const likeBtn = galleryItem.querySelector('.like-btn');
+                    likeBtn.addEventListener('click', function(e) {
+                        e.stopPropagation(); // 阻止事件冒泡，避免触发图片点击
+                        toggleLike(photo.id);
+                    });
+
+                    galleryContainer.appendChild(galleryItem);
+                });
+            }
+
+            // 切换点赞状态
+            function toggleLike(photoId) {
+                const photo = photoData.find(p => p.id === photoId);
+                if (photo) {
+                    photo.liked = !photo.liked;
+                    photo.likes += photo.liked ? 1 : -1;
+                    savePhotoData();
+                    
+                    // 更新UI
+                    const likeBtn = document.querySelector(`.like-btn[data-id="${photoId}"]`);
+                    if (likeBtn) {
+                        likeBtn.classList.toggle('liked', photo.liked);
+                        likeBtn.querySelector('.like-count').textContent = photo.likes;
+                    }
+                }
+            }
+
+            // 打开模态框 - 显示完整照片详情
+            function openModal(photo) {
+                modalImg.src = photo.image;
+                modalCaption.innerHTML = `
+                    <h3>${photo.title}</h3>
+                    <p>${photo.description}</p>
+                    <div class="modal-meta">
+                        <span class="photo-date">日期：${photo.date}</span>
+                        <span class="photo-tag">分类：${getTagDisplayName(photo.tag)}</span>
+                        <span class="photo-likes">
+                            <i>${photo.liked ? '♥' : '♡'}</i>
+                            ${photo.likes}
+                        </span>
+                    </div>
+                `;
+                
+                // 为模态框添加当前照片ID，用于删除和编辑操作
+                modal.setAttribute('data-photo-id', photo.id);
+                
+                // 隐藏编辑表单，显示操作按钮
+                document.getElementById('editFormContainer').classList.add('hidden');
+                document.querySelector('.modal-footer').classList.remove('hidden');
+                
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+            
+            // 打开编辑模式
+            function openEditMode() {
+                const photoId = parseInt(modal.getAttribute('data-photo-id'));
+                const photo = photoData.find(p => p.id === photoId);
+                
+                if (photo) {
+                    // 填充编辑表单
+                    document.getElementById('editTitle').value = photo.title;
+                    document.getElementById('editDescription').value = photo.description;
+                    
+                    // 隐藏操作按钮，显示编辑表单
+                    document.querySelector('.modal-footer').classList.add('hidden');
+                    document.getElementById('editFormContainer').classList.remove('hidden');
+                }
+            }
+            
+            // 保存照片编辑
+            function savePhotoEdit() {
+                const photoId = parseInt(modal.getAttribute('data-photo-id'));
+                const photo = photoData.find(p => p.id === photoId);
+                
+                if (photo) {
+                    // 获取新的标题和描述
+                    const newTitle = document.getElementById('editTitle').value.trim();
+                    const newDescription = document.getElementById('editDescription').value.trim();
+                    
+                    // 验证标题
+                    if (!newTitle) {
+                        alert('请输入照片标题');
+                        return;
+                    }
+                    
+                    // 更新照片信息
+                    photo.title = newTitle;
+                    photo.description = newDescription;
+                    
+                    // 重新渲染相册
+                    const activeTag = document.querySelector('.tag.active').getAttribute('data-tag');
+                    renderGallery(activeTag);
+                    
+                    // 关闭模态框
+                    closeModalFunc();
+                    
+                    alert('照片信息已更新');
+                }
+            }
+            
+            // 获取分类的显示名称
+            function getTagDisplayName(tag) {
+                const tagMap = {
+                    'travel': '旅行',
+                    'food': '美食',
+                    'landscape': '风景',
+                    'people': '人物',
+                    'pet': '宠物'
+                };
+                return tagMap[tag] || tag;
+            }
+
+            // 关闭模态框
+            function closeModalFunc() {
+                modal.classList.remove('show');
+                document.body.style.overflow = 'auto';
+                // 移除照片ID属性
+                modal.removeAttribute('data-photo-id');
+            }
+            
+            // 删除照片功能
+            function deletePhoto(photoId) {
+                if (confirm('确定要删除这张照片吗？此操作不可恢复。')) {
+                    // 从数据中删除照片
+                    photoData = photoData.filter(photo => photo.id !== photoId);
+                    
+                    // 重新渲染当前筛选的相册
+                    const activeTag = document.querySelector('.tag.active').getAttribute('data-tag');
+                    renderGallery(activeTag);
+                    
+                    // 关闭模态框
+                    closeModalFunc();
+                }
+            }
+
+            // 加载更多图片
+            function loadMorePhotos() {
+                if (isLoading) return;
+                
+                isLoading = true;
+                loadMore.innerHTML = '<div class="loading">加载中...<span class="loading-spinner"></span></div>';
+
+                // 模拟加载延迟
+                setTimeout(function() {
+                    // 生成新照片数据
+                    const startId = photoData.length > 0 ? Math.max(...photoData.map(p => p.id)) + 1 : 1;
+                    const photoTags = ['travel', 'food', 'landscape', 'people', 'pet'];
+                    
+                    for (let i = 0; i < photosPerPage; i++) {
+                        const id = startId + i;
+                        const randomTag = photoTags[Math.floor(Math.random() * photoTags.length)];
+                        const randomId = Math.floor(Math.random() * 1000);
+                        const randomHeight = 400 + Math.floor(Math.random() * 400);
+                        const likes = Math.floor(Math.random() * 60) + 1;
+                        const year = '2023';
+                        const month = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
+                        const day = String(Math.floor(Math.random() * 28) + 1).padStart(2, '0');
+                        const date = `${year}-${month}-${day}`;
+
+                        photoData.push({
+                            id: id,
+                            title: `照片 #${id}`,
+                            description: '这是一张美丽的照片，记录了珍贵的时刻。',
+                            date: date,
+                            tag: randomTag,
+                            image: `https://picsum.photos/id/${randomId}/600/${randomHeight}`,
+                            likes: likes,
+                            liked: false
+                        });
+                    }
+
+                    // 重新渲染当前筛选的相册
+                    const activeTag = document.querySelector('.tag.active').getAttribute('data-tag');
+                    renderGallery(activeTag);
+
+                    isLoading = false;
+                    loadMore.innerHTML = '<div class="loading">加载更多</div>';
+                }, 1500);
+            }
+
+            // 防抖函数
+            function debounce(func, wait) {
+                let timeout;
+                return function() {
+                    const context = this;
+                    const args = arguments;
+                    clearTimeout(timeout);
+                    timeout = setTimeout(function() {
+                        func.apply(context, args);
+                    }, wait);
+                };
+            }
+
+            // 滚动加载更多
+            function handleScroll() {
+                if (isLoading) return;
+                
+                const scrollPosition = window.innerHeight + window.pageYOffset;
+                const documentHeight = document.documentElement.scrollHeight;
+                
+                if (scrollPosition >= documentHeight - 300) {
+                    loadMorePhotos();
+                }
+            }
+
+            // 监听滚动事件
+            window.addEventListener('scroll', debounce(handleScroll, 200));
+
+            // 相册分类标签筛选
+            tags.forEach(tag => {
+                tag.addEventListener('click', function() {
+                    // 移除所有标签的active类
+                    tags.forEach(t => t.classList.remove('active'));
+                    // 为当前标签添加active类
+                    this.classList.add('active');
+                    
+                    const selectedTag = this.getAttribute('data-tag');
+                    
+                    // 渲染筛选后的相册
+                    renderGallery(selectedTag);
+                });
+            });
+
+            // 添加事件监听器
+            closeModal.addEventListener('click', closeModalFunc);
+            
+            // 点击模态框背景关闭
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeModalFunc();
+                }
+            });
+            
+            // 删除照片按钮事件
+            document.getElementById('deletePhotoBtn').addEventListener('click', function() {
+                const photoId = parseInt(modal.getAttribute('data-photo-id'));
+                if (!isNaN(photoId)) {
+                    deletePhoto(photoId);
+                }
+            });
+            
+            // 编辑照片按钮事件
+            document.getElementById('editPhotoBtn').addEventListener('click', openEditMode);
+            
+            // 保存编辑按钮事件
+            document.getElementById('saveEditBtn').addEventListener('click', savePhotoEdit);
+            
+            // 取消编辑按钮事件
+            document.getElementById('cancelEditBtn').addEventListener('click', function() {
+                document.getElementById('editFormContainer').classList.add('hidden');
+                document.querySelector('.modal-footer').classList.remove('hidden');
+            });
+            
+            // ESC键关闭模态框
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modal.classList.contains('show')) {
+                    closeModalFunc();
+                }
+            });
+            
+            // 点击加载更多按钮
+            loadMore.addEventListener('click', loadMorePhotos);
+
+            // 初始化上传表单功能
+            function initUploadForm() {
+                const uploadBtn = document.getElementById('uploadBtn');
+                const uploadForm = document.getElementById('uploadForm');
+                const cancelUpload = document.getElementById('cancelUpload');
+                const submitUpload = document.getElementById('submitUpload');
+                const imageUpload = document.getElementById('imageUpload');
+                
+                // 显示上传表单
+                uploadBtn.addEventListener('click', function() {
+                    uploadForm.classList.toggle('hidden');
+                });
+                
+                // 取消上传
+                cancelUpload.addEventListener('click', function() {
+                    uploadForm.classList.add('hidden');
+                    // 重置表单
+                    imageUpload.value = '';
+                    document.getElementById('photoTitle').value = '';
+                    document.getElementById('photoDescription').value = '';
+                    document.getElementById('photoTag').value = '';
+                });
+                
+                // 提交上传
+                submitUpload.addEventListener('click', function() {
+                    const file = imageUpload.files[0];
+                    const title = document.getElementById('photoTitle').value.trim();
+                    const description = document.getElementById('photoDescription').value.trim();
+                    const tag = document.getElementById('photoTag').value;
+                    
+                    // 验证表单
+                    if (!file || !title || !tag) {
+                        alert('请填写所有必填字段并选择图片');
+                        return;
+                    }
+                    
+                    // 检查文件类型
+                    if (!file.type.match('image.*')) {
+                        alert('请选择有效的图片文件');
+                        return;
+                    }
+                    
+                    // 使用FileReader读取图片并转换为DataURL
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        // 创建新照片对象
+                        const newPhoto = {
+                            id: photoData.length > 0 ? Math.max(...photoData.map(p => p.id)) + 1 : 1,
+                            title: title,
+                            description: description || '这是一张美丽的照片，记录了珍贵的时刻。',
+                            date: new Date().toISOString().split('T')[0], // 格式：YYYY-MM-DD
+                            tag: tag,
+                            image: e.target.result, // DataURL格式的图片数据
+                            likes: 0,
+                            liked: false
+                        };
+                        
+                        // 添加到照片数据中（仅在内存中临时保存）
+                        photoData.unshift(newPhoto); // 添加到数组开头，显示在最前面
+                        
+                        // 重新渲染当前筛选的相册
+                        const activeTag = document.querySelector('.tag.active').getAttribute('data-tag');
+                        renderGallery(activeTag);
+                        
+                        // 重置并隐藏表单
+                        imageUpload.value = '';
+                        document.getElementById('photoTitle').value = '';
+                        document.getElementById('photoDescription').value = '';
+                        document.getElementById('photoTag').value = '';
+                        uploadForm.classList.add('hidden');
+                        
+                        alert('照片上传成功！');
+                    };
+                    
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            // 初始化上传功能
+            initUploadForm();
+
+            // 初始化渲染
+            renderGallery();
+        });
+    </script>
+</body>
+</html>

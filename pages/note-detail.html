@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>笔记详情 - 我的个人网站</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置 Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#8B5CF6',
+                        dark: '#1E293B',
+                        light: '#F8FAFC',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                },
+            }
+        }
+    </script>
+    
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .transition-custom {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+        }
+    </style>
+    
+    <style>
+        /* 自定义滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        /* 平滑滚动 */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* 加载动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        /* 书籍封面样式 */
+        .book-cover {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .book-cover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 导航栏 -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 bg-white shadow-sm z-50 transition-custom">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="../index.html" class="flex items-center gap-2 text-lg font-bold text-primary">
+                <i class="fa fa-book"></i>
+                <span>我的图书馆</span>
+            </a>
+            
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="../index.html" class="text-gray-600 hover:text-primary transition-custom">首页</a>
+                <a href="book.html" class="text-primary font-medium">读书</a>
+                <a href="photo.html" class="text-gray-600 hover:text-primary transition-custom">相册</a>
+                <a href="about.html" class="text-gray-600 hover:text-primary transition-custom">关于</a>
+            </div>
+            
+            <!-- 移动端菜单按钮 -->
+            <button id="mobile-menu-button" class="md:hidden text-gray-600 focus:outline-none">
+                <i class="fa fa-bars text-xl"></i>
+            </button>
+        </div>
+        
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white shadow-md">
+            <div class="container mx-auto px-4 py-2 space-y-2">
+                <a href="../index.html" class="block py-2 text-gray-600 hover:text-primary transition-custom">首页</a>
+                <a href="book.html" class="block py-2 text-primary font-medium">读书</a>
+                <a href="photo.html" class="block py-2 text-gray-600 hover:text-primary transition-custom">相册</a>
+                <a href="about.html" class="block py-2 text-gray-600 hover:text-primary transition-custom">关于</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 pt-24 pb-16">
+        <!-- 返回按钮 -->
+        <div class="mb-6">
+            <button id="back-button" class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 transition-custom">
+                <i class="fa fa-arrow-left text-gray-600"></i>
+                <span class="text-gray-700">返回笔记列表</span>
+            </button>
+        </div>
+        
+        <!-- 加载状态 -->
+        <div id="loading-state" class="py-20 flex flex-col items-center justify-center text-gray-500">
+            <div class="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4"></div>
+            <p>加载笔记中...</p>
+        </div>
+        
+        <!-- 错误状态 -->
+        <div id="error-state" class="py-20 flex flex-col items-center justify-center text-gray-500 hidden">
+            <i class="fa fa-exclamation-circle text-5xl text-red-500 mb-4"></i>
+            <p class="mb-4">无法加载笔记内容</p>
+            <button id="retry-button" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-custom">
+                重试
+            </button>
+        </div>
+        
+        <!-- 笔记详情内容 -->
+        <div id="note-content" class="hidden fade-in">
+            <!-- 书籍信息卡片 -->
+            <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                <div class="flex flex-col md:flex-row gap-6">
+                    <!-- 书籍封面 -->
+                    <div class="flex-shrink-0">
+                        <div id="book-cover" class="book-cover w-40 h-56 bg-gray-200 rounded-md overflow-hidden">
+                            <img src="" alt="书籍封面" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    
+                    <!-- 书籍信息 -->
+                    <div class="flex-grow">
+                        <h2 id="book-title" class="text-2xl font-bold text-gray-800 mb-2"></h2>
+                        <p id="book-author" class="text-gray-600 mb-4"></p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div class="flex items-center gap-2">
+                                <i class="fa fa-tags text-gray-500"></i>
+                                <span class="text-gray-700">分类: </span>
+                                <span id="book-category" class="text-primary font-medium"></span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fa fa-calendar text-gray-500"></i>
+                                <span class="text-gray-700">阅读日期: </span>
+                                <span id="book-read-date"></span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fa fa-star text-yellow-400"></i>
+                                <span class="text-gray-700">评分: </span>
+                                <span id="book-rating"></span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fa fa-bookmark text-gray-500"></i>
+                                <span class="text-gray-700">进度: </span>
+                                <span id="book-progress"></span>
+                            </div>
+                        </div>
+                        
+                        <!-- 书籍简介 -->
+                        <div class="mt-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-2">内容简介</h3>
+                            <p id="book-summary" class="text-gray-600 line-clamp-3"></p>
+                            <button id="expand-summary" class="text-primary text-sm mt-1 hover:underline">展开全部</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 笔记内容卡片 -->
+            <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold text-gray-800">笔记详情</h2>
+                    <span id="note-date" class="text-sm text-gray-500"></span>
+                </div>
+                
+                <div id="note-text" class="text-gray-700 leading-relaxed whitespace-pre-wrap"></div>
+            </div>
+            
+            <!-- 操作按钮 -->
+            <div class="flex flex-wrap gap-4 justify-between">
+                <div class="flex gap-4">
+                    <button id="edit-button" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-custom flex items-center gap-2">
+                        <i class="fa fa-pencil"></i>
+                        <span>编辑笔记</span>
+                    </button>
+                    <button id="delete-button" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-custom flex items-center gap-2">
+                        <i class="fa fa-trash"></i>
+                        <span>删除笔记</span>
+                    </button>
+                </div>
+                
+                <button id="share-button" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-custom flex items-center gap-2">
+                    <i class="fa fa-share-alt"></i>
+                    <span>分享</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-lg font-bold mb-4">关于我</h3>
+                    <p class="text-gray-300 text-sm">一个热爱阅读和记录生活的人，这个网站是我的个人空间，用来分享我的读书笔记和生活点滴。</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-4">快速链接</h3>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li><a href="../index.html" class="hover:text-primary transition-custom">首页</a></li>
+                        <li><a href="book.html" class="hover:text-primary transition-custom">读书笔记</a></li>
+                        <li><a href="photo.html" class="hover:text-primary transition-custom">我的相册</a></li>
+                        <li><a href="about.html" class="hover:text-primary transition-custom">关于我</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-4">联系方式</h3>
+                    <div class="flex space-x-4 text-gray-300">
+                        <a href="#" class="hover:text-primary transition-custom"><i class="fa fa-github text-xl"></i></a>
+                        <a href="#" class="hover:text-primary transition-custom"><i class="fa fa-twitter text-xl"></i></a>
+                        <a href="#" class="hover:text-primary transition-custom"><i class="fa fa-envelope text-xl"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-4 text-center text-gray-400 text-sm">
+                <p>&copy; 2023 我的个人网站. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 模态框 - 编辑笔记 -->
+    <div id="edit-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-auto">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xl font-bold text-gray-800">编辑笔记</h3>
+                    <button id="close-edit-modal" class="text-gray-500 hover:text-gray-700 transition-custom">
+                        <i class="fa fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6">
+                <div class="mb-4">
+                    <label for="edit-note-content" class="block text-gray-700 font-medium mb-2">笔记内容</label>
+                    <textarea id="edit-note-content" rows="10" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-custom"></textarea>
+                </div>
+                <div class="flex justify-end gap-4 mt-6">
+                    <button id="cancel-edit" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-custom">
+                        取消
+                    </button>
+                    <button id="save-edit" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-custom">
+                        保存修改
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框 - 确认删除 -->
+    <div id="confirm-delete-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full">
+            <div class="p-6">
+                <div class="text-center mb-4">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-100 text-red-500 mb-4">
+                        <i class="fa fa-exclamation-triangle text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">确认删除</h3>
+                    <p class="text-gray-600">您确定要删除这条笔记吗？此操作无法撤销。</p>
+                </div>
+                <div class="flex justify-center gap-4 mt-6">
+                    <button id="cancel-delete" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-custom">
+                        取消
+                    </button>
+                    <button id="confirm-delete" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-custom">
+                        确认删除
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div id="toast" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-dark text-white px-6 py-3 rounded-lg shadow-lg z-50 transition-all duration-300 opacity-0 translate-y-4">
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- 引入数据管理器 -->
+    <script src="../js/book-data-manager.js"></script>
+    <script>        // 直接使用全局的bookDataManager实例
+        
+        // DOM 元素
+        const loadingState = document.getElementById('loading-state');
+        const errorState = document.getElementById('error-state');
+        const noteContent = document.getElementById('note-content');
+        const backButton = document.getElementById('back-button');
+        const retryButton = document.getElementById('retry-button');
+        const editButton = document.getElementById('edit-button');
+        const deleteButton = document.getElementById('delete-button');
+        const shareButton = document.getElementById('share-button');
+        const expandSummaryButton = document.getElementById('expand-summary');
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const navbar = document.getElementById('navbar');
+        
+        // 模态框元素
+        const editModal = document.getElementById('edit-modal');
+        const closeEditModal = document.getElementById('close-edit-modal');
+        const cancelEdit = document.getElementById('cancel-edit');
+        const saveEdit = document.getElementById('save-edit');
+        const editNoteContent = document.getElementById('edit-note-content');
+        
+        const confirmDeleteModal = document.getElementById('confirm-delete-modal');
+        const cancelDelete = document.getElementById('cancel-delete');
+        const confirmDelete = document.getElementById('confirm-delete');
+        
+        // 提示消息元素
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+        
+        // 当前笔记ID和数据
+        let currentNoteId = null;
+        let currentNote = null;
+        let currentBook = null;
+        
+        // 初始化页面
+        function init() {
+            // 解析URL参数
+            const urlParams = new URLSearchParams(window.location.search);
+            const noteIdParam = urlParams.get('noteId');
+            
+            // 将参数转换为数字类型
+            currentNoteId = noteIdParam ? parseInt(noteIdParam, 10) : null;
+            
+            // 加载笔记和相关书籍数据
+            loadNoteData();
+            
+            // 绑定事件
+            bindEvents();
+        }
+        
+        // 加载笔记数据
+        function loadNoteData() {
+            console.log('开始加载笔记数据');
+            showLoading();
+            
+            try {
+                // 从URL获取noteId和bookId
+                const urlParams = new URLSearchParams(window.location.search);
+                const noteIdParam = urlParams.get('noteId');
+                const bookIdParam = urlParams.get('bookId');
+                
+                console.log('URL参数:', { noteIdParam, bookIdParam });
+                
+                // 将参数转换为数字类型
+                const noteId = noteIdParam ? parseInt(noteIdParam, 10) : null;
+                const bookId = bookIdParam ? parseInt(bookIdParam, 10) : null;
+                
+                console.log('转换后的参数:', { noteId, bookId });
+                
+                if (!noteId) {
+                    console.log('无效的noteId');
+                    showError('笔记不存在');
+                    return;
+                }
+                
+                // 先加载书籍数据
+                console.log('开始加载书籍数据');
+                bookDataManager.loadBooks();
+                // 不需要调用loadAllNotes()，因为getNoteById方法会自己加载数据
+                
+                // 获取笔记数据
+                console.log('尝试获取笔记ID:', noteId);
+                const note = bookDataManager.getNoteById(noteId);
+                
+                console.log('获取到的笔记:', note);
+                
+                if (!note) {
+                    console.log('未找到笔记');
+                    showError('笔记不存在');
+                    return;
+                }
+                
+                currentNoteId = noteId;
+                currentNote = note;
+                
+                // 获取相关的书籍数据
+                let book = null;
+                if (bookId) {
+                    console.log('尝试通过URL中的bookId获取书籍:', bookId);
+                    book = bookDataManager.getBookById(bookId);
+                }
+                
+                // 如果根据URL中的bookId找不到书籍，尝试从note.bookId查找
+                if (!book && note.bookId) {
+                    console.log('尝试通过笔记中的bookId获取书籍:', note.bookId);
+                    book = bookDataManager.getBookById(note.bookId);
+                }
+                
+                console.log('获取到的书籍:', book);
+                
+                if (!book) {
+                    console.log('未找到相关书籍');
+                    showError('相关书籍不存在');
+                    return;
+                }
+                
+                currentBook = book;
+                
+                // 渲染笔记内容
+                console.log('开始渲染笔记内容');
+                renderNoteContent();
+                
+                // 显示内容
+                console.log('显示内容');
+                showContent();
+                
+            } catch (error) {
+                console.error('加载笔记数据失败:', error);
+                showError('加载笔记数据失败');
+            }
+        }
+        
+        // 渲染笔记内容
+        function renderNoteContent() {
+            // 渲染书籍信息
+            document.getElementById('book-title').textContent = currentBook.title;
+            document.getElementById('book-author').textContent = `作者：${currentBook.author}`;
+            document.getElementById('book-category').textContent = currentBook.categoryName || bookDataManager.categoryMap[currentBook.category] || '其他';
+            document.getElementById('book-read-date').textContent = currentBook.readDate || '未设置';
+            document.getElementById('book-rating').textContent = '★'.repeat(currentBook.rating) + '☆'.repeat(5 - currentBook.rating);
+            document.getElementById('book-progress').textContent = `${currentBook.progress}%`;
+            document.getElementById('book-summary').textContent = currentBook.summary || '暂无简介';
+            
+            // 设置书籍封面（使用占位图）
+            const coverImage = document.querySelector('#book-cover img');
+            coverImage.src = `https://picsum.photos/seed/book${currentBook.coverId}/300/450`;
+            coverImage.alt = `${currentBook.title} 封面`;
+            
+            // 渲染笔记信息
+            document.getElementById('note-date').textContent = formatDate(currentNote.createdAt);
+            document.getElementById('note-text').textContent = currentNote.content || '暂无内容';
+            
+            // 设置编辑模态框的初始内容
+            editNoteContent.value = currentNote.content || '';
+        }
+        
+        // 绑定事件
+        function bindEvents() {
+            // 返回按钮
+            backButton.addEventListener('click', () => {
+                const bookId = currentNote?.bookId || '';
+                window.location.href = `book.html?bookId=${bookId}#notes`;
+            });
+            
+            // 重试按钮
+            retryButton.addEventListener('click', loadNoteData);
+            
+            // 展开/收起简介
+            expandSummaryButton.addEventListener('click', () => {
+                const summaryElement = document.getElementById('book-summary');
+                if (summaryElement.classList.contains('line-clamp-3')) {
+                    summaryElement.classList.remove('line-clamp-3');
+                    expandSummaryButton.textContent = '收起';
+                } else {
+                    summaryElement.classList.add('line-clamp-3');
+                    expandSummaryButton.textContent = '展开全部';
+                }
+            });
+            
+            // 编辑按钮
+            editButton.addEventListener('click', () => {
+                editNoteContent.value = currentNote.content || '';
+                openEditModal();
+            });
+            
+            // 删除按钮
+            deleteButton.addEventListener('click', openConfirmDeleteModal);
+            
+            // 分享按钮
+            shareButton.addEventListener('click', shareNote);
+            
+            // 编辑模态框事件
+            closeEditModal.addEventListener('click', closeEditModalHandler);
+            cancelEdit.addEventListener('click', closeEditModalHandler);
+            saveEdit.addEventListener('click', saveNoteEdit);
+            
+            // 确认删除模态框事件
+            cancelDelete.addEventListener('click', closeConfirmDeleteModal);
+            confirmDelete.addEventListener('click', deleteCurrentNote);
+            
+            // 移动端菜单
+            mobileMenuButton.addEventListener('click', toggleMobileMenu);
+            
+            // 导航栏滚动效果
+            window.addEventListener('scroll', handleNavbarScroll);
+        }
+        
+        // 显示加载状态
+        function showLoading() {
+            loadingState.classList.remove('hidden');
+            errorState.classList.add('hidden');
+            noteContent.classList.add('hidden');
+        }
+        
+        // 显示内容
+        function showContent() {
+            loadingState.classList.add('hidden');
+            errorState.classList.add('hidden');
+            noteContent.classList.remove('hidden');
+        }
+        
+        // 显示错误状态
+        function showError(message) {
+            loadingState.classList.add('hidden');
+            errorState.classList.remove('hidden');
+            noteContent.classList.add('hidden');
+        }
+        
+        // 打开编辑模态框
+        function openEditModal() {
+            editModal.classList.remove('hidden');
+            editNoteContent.focus();
+        }
+        
+        // 关闭编辑模态框
+        function closeEditModalHandler() {
+            editModal.classList.add('hidden');
+        }
+        
+        // 打开确认删除模态框
+        function openConfirmDeleteModal() {
+            confirmDeleteModal.classList.remove('hidden');
+        }
+        
+        // 关闭确认删除模态框
+        function closeConfirmDeleteModal() {
+            confirmDeleteModal.classList.add('hidden');
+        }
+        
+        // 保存笔记编辑
+        function saveNoteEdit() {
+            const newContent = editNoteContent.value.trim();
+            
+            if (!newContent) {
+                showToast('笔记内容不能为空');
+                return;
+            }
+            
+            const updatedNote = {
+                id: currentNoteId,
+                content: newContent
+            };
+            
+            const success = bookDataManager.updateNote(updatedNote);
+            
+            if (success) {
+                currentNote.content = newContent;
+                document.getElementById('note-text').textContent = newContent;
+                closeEditModalHandler();
+                showToast('笔记更新成功');
+            } else {
+                showToast('笔记更新失败，请稍后再试');
+            }
+        }
+        
+        // 删除当前笔记
+        function deleteCurrentNote() {
+            const success = bookDataManager.deleteNote(currentNoteId);
+            
+            if (success) {
+                closeConfirmDeleteModal();
+                showToast('笔记删除成功');
+                
+                // 延迟返回笔记列表
+                setTimeout(() => {
+                    const bookId = currentNote?.bookId || '';
+                    window.location.href = `book.html?bookId=${bookId}#notes`;
+                }, 1500);
+            } else {
+                showToast('笔记删除失败，请稍后再试');
+            }
+        }
+        
+        // 分享笔记
+        function shareNote() {
+            try {
+                // 构建分享内容
+                const shareText = `${currentBook.title} - 读书笔记\n\n${currentNote.content}\n\n查看完整笔记: ${window.location.href}`;
+                
+                // 检查是否支持原生分享API
+                if (navigator.share) {
+                    navigator.share({
+                        title: `${currentBook.title} - 读书笔记`,
+                        text: currentNote.content,
+                        url: window.location.href
+                    }).catch(error => {
+                        console.error('分享失败:', error);
+                        fallbackShare(shareText);
+                    });
+                } else {
+                    fallbackShare(shareText);
+                }
+            } catch (error) {
+                console.error('分享功能出错:', error);
+                showToast('分享功能暂不可用');
+            }
+        }
+        
+        // 分享回退方案（复制到剪贴板）
+        function fallbackShare(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('笔记链接已复制到剪贴板');
+            }).catch(error => {
+                console.error('复制失败:', error);
+                // 如果剪贴板API不可用，使用alert显示分享内容
+                alert('分享内容：\n' + text);
+            });
+        }
+        
+        // 切换移动端菜单
+        function toggleMobileMenu() {
+            mobileMenu.classList.toggle('hidden');
+        }
+        
+        // 处理导航栏滚动效果
+        function handleNavbarScroll() {
+            if (window.scrollY > 10) {
+                navbar.classList.add('py-2', 'shadow');
+                navbar.classList.remove('py-3', 'shadow-sm');
+            } else {
+                navbar.classList.add('py-3', 'shadow-sm');
+                navbar.classList.remove('py-2', 'shadow');
+            }
+        }
+        
+        // 显示提示消息
+        function showToast(message) {
+            toastMessage.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 3000);
+        }
+        
+        // 格式化日期
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            
+            return `${year}-${month}-${day} ${hours}:${minutes}`;
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

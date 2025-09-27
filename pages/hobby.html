@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的兴趣爱好 - 我的个人博客</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <!-- 使用新版统一导航栏工具 -->
+<script src="../js/unified-nav.js"></script>
+    <style>
+        /* 兴趣爱好页面特有样式 */
+        /* 顶部导航统一样式（与截图一致） */
+        .nav-link { text-decoration: none; color: #666; font-weight: 500; transition: color 0.3s ease; }
+        .nav-link:hover, .nav-link.active { color: #667eea; }
+        .nav-link.active { border-bottom: 3px solid #667eea; padding-bottom: 6px; }
+        .hobby-header {
+            padding: 40px 0;
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+        }
+        
+        .hobby-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        /* 兴趣爱好分类 */
+        .hobby-categories {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .hobby-category {
+            padding: 10px 20px;
+            background-color: white;
+            border-radius: 30px;
+            box-shadow: var(--box-shadow);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+        
+        .hobby-category:hover,
+        .hobby-category.active {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 兴趣爱好卡片网格 */
+        .hobbies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 20px 0;
+        }
+        
+        .hobby-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .hobby-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .hobby-card-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .hobby-card-content {
+            padding: 20px;
+        }
+        
+        .hobby-card-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+        
+        .hobby-card-desc {
+            color: var(--light-text);
+            line-height: 1.6;
+        }
+        
+        /* 详情模态框 */
+        .detail-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .detail-modal.show {
+            display: flex;
+        }
+        
+        .modal-body {
+            background-color: white;
+            border-radius: var(--border-radius);
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .modal-header {
+            position: relative;
+            height: 400px;
+        }
+        
+        .modal-header img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border: none;
+            font-size: 1.5rem;
+            z-index: 10;
+            transition: var(--transition);
+        }
+        
+        .modal-close:hover {
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+        
+        .modal-content {
+            padding: 30px;
+        }
+        
+        .modal-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        
+        .modal-description {
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+        
+        .modal-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .modal-gallery img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .modal-gallery img:hover {
+            transform: scale(1.05);
+        }
+        
+        /* 兴趣爱好统计 */
+        .hobby-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            padding: 20px;
+            background-color: #f0f7ff;
+            border-radius: var(--border-radius);
+        }
+        
+        .hobby-stat {
+            text-align: center;
+        }
+        
+        .hobby-stat-number {
+            display: block;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .hobby-stat-label {
+            color: var(--light-text);
+            font-size: 0.9rem;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .hobbies-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-header {
+                height: 250px;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+            
+            .hobby-stats {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="nav-bar">
+        <div class="nav-bar-container">
+            <a href="navigation.html" class="nav-logo">博客主页</a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="my.html" class="nav-link">关于我</a></li>
+                <li><a href="journey.html" class="nav-link">旅行足迹</a></li>
+                <li><a href="photo.html" class="nav-link">照片相册</a></li>
+                <li><a href="book.html" class="nav-link">读书笔记</a></li>
+                <li><a href="hobby.html" class="nav-link active">兴趣爱好</a></li>
+                <li><a href="pet.html" class="nav-link">宠物乐园</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 兴趣爱好页面内容 -->
+    <header class="hobby-header">
+        <div class="container">
+            <h1>我的兴趣爱好</h1>
+            <p>探索我的热爱与专长</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <!-- 兴趣爱好统计 -->
+            <div class="hobby-stats">
+                <div class="hobby-stat">
+                    <span class="hobby-stat-number">6</span>
+                    <span class="hobby-stat-label">主要爱好</span>
+                </div>
+                <div class="hobby-stat">
+                    <span class="hobby-stat-number">5+</span>
+                    <span class="hobby-stat-label">年经验</span>
+                </div>
+                <div class="hobby-stat">
+                    <span class="hobby-stat-number">120+</span>
+                    <span class="hobby-stat-label">作品</span>
+                </div>
+                <div class="hobby-stat">
+                    <span class="hobby-stat-number">3</span>
+                    <span class="hobby-stat-label">获奖经历</span>
+                </div>
+            </div>
+
+            <!-- 兴趣爱好分类 -->
+            <div class="hobby-categories">
+                <span class="hobby-category active" data-category="all">全部</span>
+                <span class="hobby-category" data-category="art">艺术创作</span>
+                <span class="hobby-category" data-category="sports">运动健身</span>
+                <span class="hobby-category" data-category="tech">科技数码</span>
+                <span class="hobby-category" data-category="music">音乐</span>
+                <span class="hobby-category" data-category="food">美食烹饪</span>
+                <span class="hobby-category" data-category="outdoor">户外活动</span>
+            </div>
+
+            <!-- 兴趣爱好卡片网格 -->
+            <div class="hobbies-grid" id="hobbiesGrid">
+                <!-- 兴趣爱好卡片 1 -->
+                <div class="hobby-card" data-category="art" data-id="photography">
+                    <img src="https://picsum.photos/id/1002/800/500" alt="摄影" class="hobby-card-img">
+                    <div class="hobby-card-content">
+                        <h3 class="hobby-card-title">摄影</h3>
+                        <p class="hobby-card-desc">热爱捕捉生活中的美好瞬间，擅长风景和人像摄影，喜欢用镜头记录世界的多彩面貌。</p>
+                    </div>
+                </div>
+
+                <!-- 兴趣爱好卡片 2 -->
+                <div class="hobby-card" data-category="sports" data-id="running">
+                    <img src="https://picsum.photos/id/1006/800/500" alt="跑步" class="hobby-card-img">
+                    <div class="hobby-card-content">
+                        <h3 class="hobby-card-title">跑步</h3>
+                        <p class="hobby-card-desc">坚持跑步已经三年，完成了多个半程马拉松，享受奔跑带来的自由和挑战自我的过程。</p>
+                    </div>
+                </div>
+
+                <!-- 兴趣爱好卡片 3 -->
+                <div class="hobby-card" data-category="tech" data-id="coding">
+                    <img src="https://picsum.photos/id/1005/800/500" alt="编程" class="hobby-card-img">
+                    <div class="hobby-card-content">
+                        <h3 class="hobby-card-title">编程</h3>
+                        <p class="hobby-card-desc">作为一名前端开发工程师，我热爱编程，喜欢用代码创造美好的用户体验，探索新技术的无限可能。</p>
+                    </div>
+                </div>
+
+                <!-- 兴趣爱好卡片 4 -->
+                <div class="hobby-card" data-category="music" data-id="guitar">
+                    <img src="https://picsum.photos/id/1011/800/500" alt="吉他" class="hobby-card-img">
+                    <div class="hobby-card-content">
+                        <h3 class="hobby-card-title">吉他</h3>
+                        <p class="hobby-card-desc">自学吉他五年，喜欢弹唱流行歌曲，音乐是我生活中不可或缺的一部分，带给我无限欢乐。</p>
+                    </div>
+                </div>
+
+                <!-- 兴趣爱好卡片 5 -->
+                <div class="hobby-card" data-category="food" data-id="cooking">
+                    <img src="https://picsum.photos/id/1019/800/500" alt="烹饪" class="hobby-card-img">
+                    <div class="hobby-card-content">
+                        <h3 class="hobby-card-title">烹饪</h3>
+                        <p class="hobby-card-desc">喜欢研究各种美食，擅长中西餐制作，享受烹饪的过程和与人分享美食的快乐。</p>
+                    </div>
+                </div>
+
+                <!-- 兴趣爱好卡片 6 -->
+                <div class="hobby-card" data-category="outdoor" data-id="hiking">
+                    <img src="https://picsum.photos/id/1018/800/500" alt="徒步" class="hobby-card-img">
+                    <div class="hobby-card-content">
+                        <h3 class="hobby-card-title">徒步</h3>
+                        <p class="hobby-card-desc">热爱大自然，喜欢徒步旅行，探索名山大川，享受在户外的每一刻，感受自然的壮美。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 我的个人博客. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <!-- 详情模态框 -->
+    <div class="detail-modal" id="detailModal">
+        <div class="modal-body">
+            <div class="modal-header">
+                <button class="modal-close" id="closeModal">&times;</button>
+                <img src="" alt="爱好详情大图" id="modalHeaderImg">
+            </div>
+            <div class="modal-content">
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <div class="modal-description" id="modalDescription"></div>
+                <div class="modal-gallery" id="modalGallery"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const hobbyCards = document.querySelectorAll('.hobby-card');
+            const categoryTags = document.querySelectorAll('.hobby-category');
+            const detailModal = document.getElementById('detailModal');
+            const closeModal = document.getElementById('closeModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalDescription = document.getElementById('modalDescription');
+            const modalHeaderImg = document.getElementById('modalHeaderImg');
+            const modalGallery = document.getElementById('modalGallery');
+            
+            // 兴趣爱好详细数据
+            const hobbyDetails = {
+                'photography': {
+                    title: '摄影',
+                    description: `摄影是我最大的爱好之一，已经坚持了五年。我喜欢用镜头捕捉生活中的美好瞬间，记录每一个值得珍藏的时刻。
+
+最初接触摄影是因为工作需要，但很快就爱上了这个充满创造力的过程。从最初的手机摄影，到后来的单反相机，我不断学习和探索摄影的技巧和艺术。
+
+我擅长风景摄影和人像摄影，特别喜欢捕捉日出日落、星空、城市夜景等题材。摄影不仅让我发现了生活中的美，也让我学会了用不同的视角去观察世界。
+
+通过摄影，我认识了很多志同道合的朋友，一起交流心得，互相学习，共同进步。摄影已经成为我生活中不可或缺的一部分。`,
+                    images: [
+                        'https://picsum.photos/id/1002/800/500',
+                        'https://picsum.photos/id/1003/800/500',
+                        'https://picsum.photos/id/1004/800/500',
+                        'https://picsum.photos/id/1009/800/500'
+                    ]
+                },
+                'running': {
+                    title: '跑步',
+                    description: `跑步是我保持身体健康和释放压力的最佳方式。三年前，为了改善亚健康状态，我开始了跑步之旅，从此一发不可收拾。
+
+从最初的只能跑1公里，到现在轻松完成半程马拉松，我见证了自己的成长和进步。跑步不仅强健了我的体魄，更锻炼了我的意志力和耐力。
+
+我喜欢在清晨或傍晚跑步，感受微风拂面的舒适，欣赏沿途的风景。跑步时，我可以完全沉浸在自己的世界里，思考问题，整理思绪。
+
+这几年，我参加了多个马拉松赛事，认识了很多热爱跑步的朋友。我们互相鼓励，共同进步，享受跑步带来的快乐和成就感。`,
+                    images: [
+                        'https://picsum.photos/id/1006/800/500',
+                        'https://picsum.photos/id/1007/800/500',
+                        'https://picsum.photos/id/1008/800/500',
+                        'https://picsum.photos/id/1010/800/500'
+                    ]
+                },
+                'coding': {
+                    title: '编程',
+                    description: `作为一名前端开发工程师，编程对我来说既是工作，也是爱好。我喜欢用代码创造美好的用户体验，解决实际问题。
+
+我精通HTML、CSS、JavaScript等前端技术，熟悉React、Vue等主流框架。我不断学习新技术，关注行业动态，努力提升自己的专业能力。
+
+编程的过程充满挑战，但也充满乐趣。当我解决了一个棘手的问题，或者完成了一个精美的界面时，那种成就感是无法用言语形容的。
+
+我喜欢参与开源项目，与全球的开发者交流合作，贡献自己的一份力量。我也喜欢写技术博客，分享自己的学习心得和经验。`,
+                    images: [
+                        'https://picsum.photos/id/1005/800/500',
+                        'https://picsum.photos/id/1012/800/500',
+                        'https://picsum.photos/id/1013/800/500',
+                        'https://picsum.photos/id/1014/800/500'
+                    ]
+                },
+                'guitar': {
+                    title: '吉他',
+                    description: `音乐是我生活中不可或缺的一部分，而吉他则是我表达音乐的主要方式。五年前，我开始自学吉他，从此开启了我的音乐之旅。
+
+从最初的简单和弦，到现在能够流畅地弹奏各种流行歌曲，我付出了很多努力和汗水。练习吉他的过程虽然枯燥，但当我能够完整地弹奏一首歌曲时，那种满足感是无法言喻的。
+
+我喜欢在闲暇时光弹吉他，放松心情，享受音乐带来的快乐。我也喜欢唱歌，吉他弹唱是我最常做的事情之一。
+
+音乐不仅丰富了我的生活，也让我结识了很多志同道合的朋友。我们经常一起交流音乐心得，分享学习经验，甚至组建了一个小型乐队。`,
+                    images: [
+                        'https://picsum.photos/id/1011/800/500',
+                        'https://picsum.photos/id/1015/800/500',
+                        'https://picsum.photos/id/1016/800/500',
+                        'https://picsum.photos/id/1017/800/500'
+                    ]
+                },
+                'cooking': {
+                    title: '烹饪',
+                    description: `烹饪是我最近几年培养的爱好，我喜欢研究各种美食，尝试不同的烹饪方法，享受烹饪的过程和与人分享美食的快乐。
+
+我擅长中西餐制作，特别喜欢研究家常菜的创新做法。我喜欢看美食节目，学习专业厨师的技巧和经验，然后应用到自己的烹饪中。
+
+对我来说，烹饪不仅是为了满足口腹之欲，更是一种创造和表达的方式。当我精心制作的美食得到家人和朋友的赞赏时，那种成就感是无法用言语形容的。
+
+我也喜欢收集各种厨具和食材，研究不同国家和地区的饮食文化。烹饪已经成为我生活中重要的一部分，带给我无限的乐趣和满足感。`,
+                    images: [
+                        'https://picsum.photos/id/1019/800/500',
+                        'https://picsum.photos/id/1020/800/500',
+                        'https://picsum.photos/id/1021/800/500',
+                        'https://picsum.photos/id/1022/800/500'
+                    ]
+                },
+                'hiking': {
+                    title: '徒步',
+                    description: `徒步是我与大自然亲密接触的方式，我热爱大自然，喜欢徒步旅行，探索名山大川，享受在户外的每一刻。
+
+每到周末或假期，我都会约上几个朋友，一起去郊外徒步，呼吸新鲜空气，欣赏美丽的风景，感受大自然的壮美和神奇。
+
+徒步不仅让我锻炼了身体，也让我放松了心情，开阔了眼界。在徒步的过程中，我可以远离城市的喧嚣和繁忙，完全沉浸在大自然的怀抱中。
+
+我已经徒步过很多地方，包括黄山、泰山、张家界等著名景点。每一次徒步都是一次难忘的经历，让我收获满满。`,
+                    images: [
+                        'https://picsum.photos/id/1018/800/500',
+                        'https://picsum.photos/id/1023/800/500',
+                        'https://picsum.photos/id/1024/800/500',
+                        'https://picsum.photos/id/1025/800/500'
+                    ]
+                }
+            };
+            
+            // 点击卡片显示详情
+            hobbyCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const hobbyId = this.getAttribute('data-id');
+                    const hobbyData = hobbyDetails[hobbyId];
+                    
+                    if (hobbyData) {
+                        modalTitle.textContent = hobbyData.title;
+                        // 将换行符转换为<br>标签
+                        modalDescription.innerHTML = hobbyData.description.replace(/\n/g, '<br>');
+                        modalHeaderImg.src = hobbyData.images[0];
+                        modalHeaderImg.alt = hobbyData.title;
+                        
+                        // 清空并填充图片画廊
+                        modalGallery.innerHTML = '';
+                        hobbyData.images.forEach(imgSrc => {
+                            const img = document.createElement('img');
+                            img.src = imgSrc;
+                            img.alt = hobbyData.title;
+                            modalGallery.appendChild(img);
+                        });
+                        
+                        detailModal.classList.add('show');
+                        document.body.style.overflow = 'hidden';
+                    }
+                });
+            });
+            
+            // 关闭模态框
+            closeModal.addEventListener('click', function() {
+                detailModal.classList.remove('show');
+                document.body.style.overflow = 'auto';
+            });
+            
+            // 点击模态框背景关闭
+            detailModal.addEventListener('click', function(e) {
+                if (e.target === detailModal) {
+                    detailModal.classList.remove('show');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+            
+            // ESC键关闭模态框
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && detailModal.classList.contains('show')) {
+                    detailModal.classList.remove('show');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+            
+            // 点击画廊图片放大查看
+            modalGallery.addEventListener('click', function(e) {
+                if (e.target.tagName === 'IMG') {
+                    modalHeaderImg.src = e.target.src;
+                }
+            });
+            
+            // 分类筛选
+            categoryTags.forEach(tag => {
+                tag.addEventListener('click', function() {
+                    // 移除所有标签的active类
+                    categoryTags.forEach(t => t.classList.remove('active'));
+                    // 为当前标签添加active类
+                    this.classList.add('active');
+                    
+                    const selectedCategory = this.getAttribute('data-category');
+                    
+                    // 筛选卡片
+                    hobbyCards.forEach(card => {
+                        if (selectedCategory === 'all' || card.getAttribute('data-category') === selectedCategory) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

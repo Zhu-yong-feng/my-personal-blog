@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>读书笔记 - 个人成长空间</title>
+    <!-- 引入统一的主样式文件 -->
+    <link rel="stylesheet" href="../css/main.css">
+    <script src="../js/main.js" defer></script>
+    <style>
+        /* 书籍页面特定样式 */
+        /* 顶部导航统一样式（与截图一致） */
+        .nav-link { text-decoration: none; color: #666; font-weight: 500; transition: color 0.3s ease; }
+        .nav-link:hover, .nav-link.active { color: #667eea; }
+        .nav-link.active { border-bottom: 3px solid #667eea; padding-bottom: 6px; }
+        /* 工具栏 */
+        .toolbar {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--box-shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 8px;
+        }
+
+        .view-btn {
+            background-color: var(--primary-light);
+            border: none;
+            padding: 8px 16px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--primary-color);
+        }
+
+        .view-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* 分类标签 */
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .category-tag {
+            padding: 8px 16px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+        }
+
+        .category-tag:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .category-tag.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* 卡片视图样式 */
+        .book-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .book-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .book-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--box-shadow-hover);
+        }
+
+        .book-card-cover {
+            height: 180px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .book-card-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .book-card:hover .book-card-cover img {
+            transform: scale(1.05);
+        }
+
+        .book-card-body {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-card-title {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: var(--text-color);
+        }
+
+        .book-card-meta {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .book-card-summary {
+            font-size: 14px;
+            color: var(--text-color);
+            line-height: 1.5;
+            margin-bottom: 16px;
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .book-card-progress {
+            margin-bottom: 16px;
+        }
+
+        .progress-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: var(--primary-light);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .book-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .book-card-date {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .book-card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-icon {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 18px;
+            transition: color 0.3s ease;
+            padding: 4px;
+        }
+
+        .action-icon:hover {
+            color: var(--primary-color);
+        }
+
+        .action-icon.delete:hover {
+            color: var(--error-color);
+        }
+
+        /* 表格视图样式 */
+        .book-table {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+        }
+
+        .table-header {
+            background-color: var(--primary-light);
+            padding: 16px 20px;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-content {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--primary-light);
+            font-weight: 500;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        tr:hover {
+            background-color: rgba(74, 108, 247, 0.05);
+        }
+
+        .table-book-title {
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--box-shadow-hover);
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            font-size: 14px;
+            transition: border-color var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            font-size: 14px;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color var(--transition);
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            font-size: 14px;
+            background-color: white;
+            transition: border-color var(--transition);
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-rating {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .rating-star {
+            font-size: 24px;
+            color: #ddd;
+            cursor: pointer;
+            transition: color var(--transition);
+        }
+
+        .rating-star.active {
+            color: var(--warning-color);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* 确认对话框样式 */
+        .confirm-dialog {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: var(--box-shadow-hover);
+            z-index: 2001;
+        }
+
+        .confirm-title {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 16px;
+            color: var(--text-color);
+        }
+
+        .confirm-message {
+            margin-bottom: 24px;
+            color: var(--text-secondary);
+        }
+
+        .confirm-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* 加载状态 */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            color: #ddd;
+        }
+
+        .empty-state-title {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-color);
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 30px;
+            gap: 8px;
+        }
+
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .page-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: white;
+                padding: 20px;
+                gap: 15px;
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            }
+
+            .nav-links.active { display: flex; }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .view-toggle, .action-buttons {
+                justify-content: center;
+            }
+
+            .book-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .book-table {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 600px;
+            }
+
+            .modal-content {
+                margin: 20px;
+                max-height: calc(100vh - 40px);
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* 工具提示 */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 120px;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -60px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+    <!-- 引入数据管理模块 -->
+    <script src="../js/book-data-manager.js"></script>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="nav-bar">
+        <div class="nav-bar-container">
+            <a href="navigation.html" class="nav-logo">博客主页</a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="my.html" class="nav-link">关于我</a></li>
+                <li><a href="journey.html" class="nav-link">旅行足迹</a></li>
+                <li><a href="photo.html" class="nav-link">照片相册</a></li>
+                <li><a href="book.html" class="nav-link active">读书笔记</a></li>
+                <li><a href="hobby.html" class="nav-link">兴趣爱好</a></li>
+                <li><a href="pet.html" class="nav-link">宠物乐园</a></li>
+            </ul>
+            <button class="menu-toggle" id="menuToggle">☰</button>
+        </div>
+    </nav>
+    
+    <!-- Toast提示消息 -->
+    <div id="toast" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-dark text-white px-6 py-3 rounded-lg shadow-lg z-50 transition-all duration-300 opacity-0 translate-y-4">
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- 主内容 -->
+    <div class="container">
+        <!-- 页面标题 -->
+        <div class="page-title">
+            <!-- 标题已移除 -->
+        </div>
+
+        <!-- 工具栏 -->
+        <div class="toolbar">
+            <div class="view-toggle">
+                <button id="cardViewBtn" class="view-btn active" title="卡片视图">📱 卡片</button>
+                <button id="tableViewBtn" class="view-btn" title="表格视图">📊 表格</button>
+            </div>
+            <div class="action-buttons">
+                <button id="newBookBtn" class="btn btn-primary">
+                    <span>📚 新增书籍</span>
+                </button>
+                <button id="importBtn" class="btn btn-secondary">
+                    <span>📥 导入数据</span>
+                </button>
+                <button id="exportBtn" class="btn btn-secondary">
+                    <span>📤 导出数据</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 分类标签 -->
+        <div class="categories" id="categoryFilters">
+            <button class="category-tag active" data-category="all">全部</button>
+            <button class="category-tag" data-category="fiction">小说</button>
+            <button class="category-tag" data-category="non-fiction">非虚构</button>
+            <button class="category-tag" data-category="self-help">励志</button>
+            <button class="category-tag" data-category="science">科学</button>
+            <button class="category-tag" data-category="history">历史</button>
+        </div>
+
+        <!-- 内容区域 -->
+        <div id="contentArea">
+            <!-- 卡片视图 -->
+            <div id="cardView" class="book-cards fade-in"></div>
+
+            <!-- 表格视图 -->
+            <div id="tableView" class="book-table fade-in" style="display: none;">
+                <div class="table-header">
+                    <span>读书笔记列表</span>
+                </div>
+                <div class="table-content">
+                    <table id="bookTable">
+                        <thead>
+                            <tr>
+                                <th>书名</th>
+                                <th>作者</th>
+                                <th>分类</th>
+                                <th>评分</th>
+                                <th>阅读进度</th>
+                                <th>笔记数量</th>
+                                <th>阅读日期</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 加载状态 -->
+            <div id="loadingState" class="loading" style="display: none;">
+                <p>加载中...</p>
+            </div>
+
+            <!-- 空状态 -->
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <div class="empty-state-icon">📚</div>
+                <div class="empty-state-title">暂无读书笔记</div>
+                <p>点击"新增笔记"开始记录你的阅读之旅吧！</p>
+            </div>
+        </div>
+
+        <!-- 分页 -->
+        <div id="pagination" class="pagination" style="display: none;">
+            <button id="prevPage" class="page-btn">上一页</button>
+            <span id="pageInfo"></span>
+            <button id="nextPage" class="page-btn">下一页</button>
+        </div>
+    </div>
+
+    <!-- 新增/编辑笔记模态框 -->
+    <div id="bookModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">新增读书笔记</h2>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <form id="bookForm">
+                <div class="form-group">
+                    <label class="form-label" for="bookTitle">书名</label>
+                    <input type="text" class="form-input" id="bookTitle" name="bookTitle" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="bookAuthor">作者</label>
+                    <input type="text" class="form-input" id="bookAuthor" name="bookAuthor" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="bookPublisher">出版社</label>
+                    <input type="text" class="form-input" id="bookPublisher" name="bookPublisher">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="bookCategory">分类</label>
+                    <select class="form-select" id="bookCategory" name="bookCategory" required>
+                        <option value="fiction">小说</option>
+                        <option value="non-fiction">非虚构</option>
+                        <option value="self-help">励志</option>
+                        <option value="science">科学</option>
+                        <option value="history">历史</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="bookRating">评分</label>
+                    <div class="form-rating" id="bookRating">
+                        <span class="rating-star" data-rating="1">★</span>
+                        <span class="rating-star" data-rating="2">★</span>
+                        <span class="rating-star" data-rating="3">★</span>
+                        <span class="rating-star" data-rating="4">★</span>
+                        <span class="rating-star" data-rating="5">★</span>
+                    </div>
+                    <input type="hidden" id="ratingValue" name="ratingValue" value="5">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="bookProgress">阅读进度</label>
+                    <input type="number" class="form-input" id="bookProgress" name="bookProgress" min="0" max="100" value="100">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="bookReadDate">阅读日期</label>
+                    <input type="date" class="form-input" id="bookReadDate" name="bookReadDate">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelForm">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 确认对话框 -->
+    <div id="confirmDialog" class="confirm-dialog">
+        <h3 class="confirm-title">确认删除</h3>
+        <p class="confirm-message">确定要删除这条读书笔记吗？此操作不可撤销。</p>
+        <div class="confirm-actions">
+            <button class="btn btn-secondary" id="cancelDelete">取消</button>
+            <button class="btn btn-danger" id="confirmDelete">删除</button>
+        </div>
+    </div>
+
+    <script>
+        // 初始化数据存储键名
+        const VIEW_KEY = 'book_view_mode';
+        const CATEGORY_KEY = 'book_category_filter';
+        const PAGE_KEY = 'book_current_page';
+        const ITEMS_PER_PAGE = 12;
+
+        // 全局变量
+        let books = [];
+        let currentView = 'card';
+        let currentCategory = 'all';
+        let currentPage = 1;
+        let editingBookId = null;
+        let deletingBookId = null;
+        
+        // 使用全局的bookDataManager实例
+        // 已在book-data-manager.js中初始化
+
+        // Toast相关DOM元素
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+
+        // DOM 元素
+        const cardView = document.getElementById('cardView');
+        const tableView = document.getElementById('tableView');
+        const cardViewBtn = document.getElementById('cardViewBtn');
+        const tableViewBtn = document.getElementById('tableViewBtn');
+        const newBookBtn = document.getElementById('newBookBtn');
+        const bookModal = document.getElementById('bookModal');
+        const closeBookModalBtn = document.getElementById('closeModal');
+        const cancelForm = document.getElementById('cancelForm');
+        const bookForm = document.getElementById('bookForm');
+        const modalTitle = document.getElementById('modalTitle');
+        const confirmDialog = document.getElementById('confirmDialog');
+        const cancelDelete = document.getElementById('cancelDelete');
+        const confirmDelete = document.getElementById('confirmDelete');
+        const categoryFilters = document.getElementById('categoryFilters');
+        const importBtn = document.getElementById('importBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const loadingState = document.getElementById('loadingState');
+        const emptyState = document.getElementById('emptyState');
+        const pagination = document.getElementById('pagination');
+        const prevPage = document.getElementById('prevPage');
+        const nextPage = document.getElementById('nextPage');
+        const pageInfo = document.getElementById('pageInfo');
+        const navbarToggle = document.getElementById('menuToggle');
+        const navbarMenu = document.getElementById('navLinks');
+        const ratingStars = document.querySelectorAll('.rating-star');
+        const ratingValue = document.getElementById('ratingValue');
+
+        // 创建笔记列表模态框
+        const notesModal = document.createElement('div');
+        notesModal.id = 'notesModal';
+        notesModal.className = 'modal';
+        notesModal.style.display = 'none';
+        notesModal.innerHTML = `
+            <div class="modal-content" style="max-width: 800px; max-height: 90vh; overflow-y: auto;">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="notesModalTitle">书籍笔记列表</h2>
+                    <button class="modal-close" id="closeNotesModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="book-info-header"></div>
+                    <div class="notes-list"></div>
+                    <div class="modal-footer" style="justify-content: space-between;">
+                        <button class="btn btn-primary" id="newNoteBtn">📝 新增笔记</button>
+                        <button type="button" class="btn btn-secondary" id="closeNotesBtn">关闭</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(notesModal);
+        
+        // 添加全局事件委托，监听所有新笔记按钮点击
+        document.addEventListener('click', function(e) {
+            if (e.target.id === 'newNoteBtn' && currentBookId) {
+                console.log('Global event listener caught newNoteBtn click, currentBookId:', currentBookId);
+                showAddNoteModal(currentBookId);
+            }
+        });
+
+        // 当前查看笔记的书籍ID
+        let currentBookId = null;
+
+        // 初始化应用
+        function init() {
+            // 加载数据
+            loadData();
+            // 加载用户偏好设置
+            loadUserPreferences();
+            // 绑定事件
+            bindEvents();
+            // 渲染页面
+            renderPage();
+        }
+
+        // 第一个bindNotesEvents函数已被下面的实现覆盖，保留仅供参考
+
+        // 显示笔记列表
+        function showNotesList(bookId) {
+            console.log('showNotesList called with bookId:', bookId);
+            
+            const book = books.find(b => b.id === bookId);
+            if (!book) {
+                console.error('Book not found for id:', bookId);
+                return;
+            }
+            
+            // 先设置currentBookId，确保事件处理函数能访问到正确的值
+            currentBookId = bookId;
+            console.log('currentBookId set to:', currentBookId);
+            
+            // 获取笔记相关DOM元素
+            const notesModalTitle = notesModal.querySelector('#notesModalTitle');
+            const bookInfoHeader = notesModal.querySelector('.book-info-header');
+            const notesList = notesModal.querySelector('.notes-list');
+            
+            notesModalTitle.textContent = `${book.title} - 笔记列表`;
+            
+            // 确保绑定笔记相关事件
+            bindNotesEvents();
+            
+            // 显示模态框
+            notesModal.style.display = 'flex';
+            
+            // 移除之前的测试事件绑定，简化实现
+            
+            // 显示书籍信息
+            const coverId = book.id % 100;
+            bookInfoHeader.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 20px; padding: 15px; background-color: var(--bg-secondary); border-radius: 8px; margin-bottom: 20px;">
+                    <img src="https://picsum.photos/id/${coverId}/120/180" alt="${book.title}" style="max-width: 100px; border-radius: 5px;">
+                    <div>
+                        <h3>${book.title}</h3>
+                        <p><strong>作者：</strong>${book.author}</p>
+                        <p><strong>分类：</strong>${book.categoryName}</p>
+                        <p><strong>笔记数量：</strong>${book.notes ? book.notes.length : 0}</p>
+                    </div>
+                </div>
+            `;
+            
+            // 显示笔记列表
+            if (book.notes && book.notes.length > 0) {
+                notesList.innerHTML = book.notes
+                    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                    .map((note, index) => `
+                        <div class="note-item" style="padding: 15px; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <span style="font-weight: bold;">笔记 #${book.notes.length - index}</span>
+                                <span style="font-size: 12px; color: var(--text-secondary);">${new Date(note.createdAt).toLocaleString('zh-CN')}</span>
+                            </div>
+                            <p style="margin: 0; color: var(--text-primary);">${truncateText(note.content, 150)}</p>
+                        </div>
+                    `)
+                    .join('');
+                
+                // 绑定点击事件
+                document.querySelectorAll('.note-item').forEach((item, index) => {
+                    const noteIndex = book.notes.length - 1 - index; // 反向索引
+                    item.addEventListener('click', () => {
+                        // 跳转到笔记详情页
+                        const noteId = book.notes[noteIndex].id;
+                        window.location.href = `note-detail.html?bookId=${bookId}&noteId=${noteId}`;
+                    });
+                    
+                    // 悬停效果
+                    item.addEventListener('mouseenter', () => {
+                        item.style.backgroundColor = 'var(--bg-hover)';
+                    });
+                    
+                    item.addEventListener('mouseleave', () => {
+                        item.style.backgroundColor = 'transparent';
+                    });
+                });
+            } else {
+                notesList.innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <p style="color: var(--text-secondary);">暂无笔记</p>
+                        <p style="color: var(--text-tertiary); margin-top: 10px;">点击"新增笔记"开始记录你的阅读感想吧！</p>
+                    </div>
+                `;
+            }
+            
+            notesModal.style.display = 'flex';
+        }
+
+        // 注意：showAddNoteModal函数在下面已有定义，它支持添加和编辑笔记功能
+
+        // 截断文本
+        function truncateText(text, maxLength) {
+            if (!text || text.length <= maxLength) {
+                return text;
+            }
+            return text.substring(0, maxLength) + '...';
+        }
+
+        // 从数据管理器加载数据
+        function loadData() {
+            try {
+                // 加载书籍数据
+                books = bookDataManager.loadBooks();
+                
+                // 为每本书籍加载笔记数据并关联
+                if (books && books.length > 0) {
+                    books = books.map(book => ({
+                        ...book,
+                        notes: bookDataManager.loadNotes(book.id)
+                    }));
+                }
+                
+                // 如果没有数据，初始化一些示例数据
+                if (!books || books.length === 0) {
+                    initializeSampleData();
+                }
+            } catch (error) {
+                console.error('加载数据失败:', error);
+                books = [];
+                initializeSampleData();
+            }
+        }
+
+        // 初始化示例数据
+        function initializeSampleData() {
+            try {
+                // 使用BookDataManager初始化示例书籍数据
+                bookDataManager.initializeSampleBooks();
+                
+                // 重新加载数据以获取包含示例笔记的完整数据
+                books = bookDataManager.loadBooks();
+            } catch (error) {
+                console.error('初始化示例数据失败:', error);
+            }
+        }
+
+        // 保存数据到数据管理器
+        function saveData() {
+            try {
+                // 保存书籍数据到localStorage
+                bookDataManager.saveBooks(books);
+            } catch (error) {
+                console.error('保存数据失败:', error);
+                alert('保存数据失败，请稍后再试');
+            }
+        }
+
+        // 加载用户偏好设置
+        function loadUserPreferences() {
+            try {
+                // 加载视图模式
+                const viewMode = localStorage.getItem(VIEW_KEY);
+                if (viewMode) {
+                    currentView = viewMode;
+                }
+
+                // 加载分类过滤
+                const categoryFilter = localStorage.getItem(CATEGORY_KEY);
+                if (categoryFilter) {
+                    currentCategory = categoryFilter;
+                }
+
+                // 加载当前页码
+                const page = localStorage.getItem(PAGE_KEY);
+                if (page) {
+                    currentPage = parseInt(page);
+                }
+            } catch (error) {
+                console.error('加载用户偏好设置失败:', error);
+            }
+        }
+
+        // 保存用户偏好设置
+        function saveUserPreferences() {
+            try {
+                localStorage.setItem(VIEW_KEY, currentView);
+                localStorage.setItem(CATEGORY_KEY, currentCategory);
+                localStorage.setItem(PAGE_KEY, currentPage.toString());
+            } catch (error) {
+                console.error('保存用户偏好设置失败:', error);
+            }
+        }
+
+        // 绑定事件
+        function bindEvents() {
+            // 视图切换按钮
+            cardViewBtn.addEventListener('click', () => switchView('card'));
+            tableViewBtn.addEventListener('click', () => switchView('table'));
+
+            // 分类过滤
+            categoryFilters.querySelectorAll('.category-tag').forEach(tag => {
+                tag.addEventListener('click', () => {
+                    const category = tag.getAttribute('data-category');
+                    filterByCategory(category);
+                });
+            });
+
+            // 新增书籍按钮
+            newBookBtn.addEventListener('click', showAddBookModal);
+
+            // 模态框关闭按钮
+            closeBookModalBtn.addEventListener('click', closeBookModal);
+            cancelForm.addEventListener('click', closeBookModal);
+
+            // 点击模态框外部关闭
+            bookModal.addEventListener('click', (e) => {
+                if (e.target === bookModal) {
+                    closeBookModal();
+                }
+            });
+
+            // 表单提交
+            bookForm.addEventListener('submit', handleFormSubmit);
+
+            // 删除确认对话框
+            cancelDelete.addEventListener('click', hideConfirmDialog);
+            confirmDelete.addEventListener('click', handleConfirmDelete);
+            // 点击对话框外部关闭
+            confirmDialog.addEventListener('click', (e) => {
+                if (e.target === confirmDialog) {
+                    hideConfirmDialog();
+                }
+            });
+
+            // 导入导出按钮
+            importBtn.addEventListener('click', importData);
+            exportBtn.addEventListener('click', exportData);
+
+            // 分页按钮
+            prevPage.addEventListener('click', goToPrevPage);
+            nextPage.addEventListener('click', goToNextPage);
+
+            // 移动端导航切换
+            navbarToggle.addEventListener('click', () => {
+                navbarMenu.classList.toggle('active');
+            });
+
+            // 评分星星
+            ratingStars.forEach(star => {
+                star.addEventListener('click', () => {
+                    const rating = parseInt(star.getAttribute('data-rating'));
+                    setRating(rating);
+                });
+            });
+
+            // 监听窗口大小变化，响应式调整
+            window.addEventListener('resize', renderPage);
+            
+            // 绑定笔记相关事件
+            bindNotesEvents();
+        }
+
+        // 切换视图模式
+        function switchView(view) {
+            currentView = view;
+            currentPage = 1; // 切换视图时重置页码
+            saveUserPreferences();
+            renderPage();
+        }
+
+        // 根据分类过滤
+        function filterByCategory(category) {
+            currentCategory = category;
+            currentPage = 1; // 切换分类时重置页码
+            saveUserPreferences();
+            renderPage();
+        }
+
+        // 显示新增笔记模态框
+        function showAddBookModal() {
+            editingBookId = null;
+            modalTitle.textContent = '新增读书笔记';
+            bookForm.reset();
+            setRating(5); // 默认为5星
+            // 设置默认日期为今天
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('bookReadDate').value = today;
+            openBookModal();
+        }
+
+        // 显示编辑书籍模态框
+        function showEditBookModal(bookId) {
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+
+            editingBookId = bookId;
+            modalTitle.textContent = '编辑书籍信息';
+            
+            // 填充表单数据
+            document.getElementById('bookTitle').value = book.title;
+            document.getElementById('bookAuthor').value = book.author;
+            document.getElementById('bookPublisher').value = book.publisher || '';
+            document.getElementById('bookCategory').value = book.category;
+            setRating(book.rating);
+            document.getElementById('bookProgress').value = book.progress;
+            document.getElementById('bookReadDate').value = book.readDate || '';
+            
+            openBookModal();
+        }
+
+        // 设置评分
+        function setRating(rating) {
+            ratingValue.value = rating;
+            ratingStars.forEach(star => {
+                const starRating = parseInt(star.getAttribute('data-rating'));
+                if (starRating <= rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        // 打开模态框
+        function openBookModal() {
+            bookModal.style.display = 'flex';
+            // 自动聚焦第一个输入框
+            setTimeout(() => {
+                document.getElementById('bookTitle').focus();
+            }, 300);
+        }
+
+        // 关闭模态框
+        function closeBookModal() {
+            bookModal.style.display = 'none';
+        }
+
+        // 处理表单提交
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(bookForm);
+            const bookData = {
+                title: formData.get('bookTitle'),
+                author: formData.get('bookAuthor'),
+                publisher: formData.get('bookPublisher'),
+                category: formData.get('bookCategory'),
+                categoryName: getCategoryName(formData.get('bookCategory')),
+                rating: parseInt(formData.get('ratingValue')),
+                progress: parseInt(formData.get('bookProgress')),
+                readDate: formData.get('bookReadDate')
+            };
+
+            if (editingBookId) {
+                // 编辑现有书籍
+                const index = books.findIndex(b => b.id === editingBookId);
+                if (index !== -1) {
+                    // 保留现有的笔记数据
+                    const existingNotes = books[index].notes || [];
+                    books[index] = { ...books[index], ...bookData, notes: existingNotes };
+                }
+            } else {
+                // 添加新书籍
+                bookData.id = Date.now();
+                bookData.notes = []; // 初始化空笔记数组
+                books.unshift(bookData);
+            }
+
+            // 保存数据并重新渲染
+            saveData();
+            closeBookModal();
+            renderPage();
+        }
+
+        // 获取分类名称
+        function getCategoryName(categoryValue) {
+            const categoryMap = {
+                'fiction': '小说',
+                'non-fiction': '非虚构',
+                'self-help': '励志',
+                'science': '科学',
+                'history': '历史'
+            };
+            return categoryMap[categoryValue] || categoryValue;
+        }
+
+        // 显示删除确认对话框
+        function showDeleteConfirm(bookId) {
+            deletingBookId = bookId;
+            confirmDialog.style.display = 'block';
+        }
+
+        // 隐藏删除确认对话框
+        function hideConfirmDialog() {
+            deletingBookId = null;
+            confirmDialog.style.display = 'none';
+        }
+
+        // 处理确认删除
+        function handleConfirmDelete() {
+            if (deletingBookId) {
+                books = books.filter(book => book.id !== deletingBookId);
+                saveData();
+                hideConfirmDialog();
+                renderPage();
+            }
+        }
+
+        // 导入数据
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        try {
+                            const importedBooks = JSON.parse(event.target.result);
+                            if (Array.isArray(importedBooks)) {
+                                // 合并数据（可以选择覆盖或追加）
+                                // 这里选择覆盖
+                                books = importedBooks;
+                                saveData();
+                                renderPage();
+                                alert('数据导入成功！');
+                            } else {
+                                throw new Error('无效的JSON数据格式');
+                            }
+                        } catch (error) {
+                            console.error('导入数据失败:', error);
+                            alert('导入数据失败，请检查文件格式是否正确');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+
+        // 导出数据
+        function exportData() {
+            try {
+                const dataStr = JSON.stringify(books, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                
+                const exportFileDefaultName = `读书笔记_${new Date().toLocaleDateString()}.json`;
+                
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+            } catch (error) {
+                console.error('导出数据失败:', error);
+                alert('导出数据失败，请稍后再试');
+            }
+        }
+
+        // 上一页
+        function goToPrevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                saveUserPreferences();
+                renderPage();
+            }
+        }
+
+        // 下一页
+        function goToNextPage() {
+            const filteredBooks = getFilteredBooks();
+            const totalPages = Math.ceil(filteredBooks.length / ITEMS_PER_PAGE);
+            if (currentPage < totalPages) {
+                currentPage++;
+                saveUserPreferences();
+                renderPage();
+            }
+        }
+
+        // 获取过滤后的书籍
+        function getFilteredBooks() {
+            if (currentCategory === 'all') {
+                return books;
+            } else {
+                return books.filter(book => book.category === currentCategory);
+            }
+        }
+
+        // 获取当前页的书籍
+        function getCurrentPageBooks() {
+            const filteredBooks = getFilteredBooks();
+            const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+            const endIndex = startIndex + ITEMS_PER_PAGE;
+            return filteredBooks.slice(startIndex, endIndex);
+        }
+
+        // 渲染页面
+        function renderPage() {
+            // 显示加载状态
+            showLoadingState();
+            
+            // 模拟加载延迟，提升用户体验
+            setTimeout(() => {
+                const filteredBooks = getFilteredBooks();
+                const currentPageBooks = getCurrentPageBooks();
+                const totalPages = Math.ceil(filteredBooks.length / ITEMS_PER_PAGE);
+                
+                // 更新视图按钮状态
+                updateViewButtons();
+                
+                // 更新分类标签状态
+                updateCategoryTags();
+                
+                // 渲染书籍列表
+                renderBookList(currentPageBooks);
+                
+                // 渲染分页
+                renderPagination(totalPages);
+                
+                // 显示或隐藏空状态
+                toggleEmptyState(filteredBooks.length === 0);
+                
+                // 隐藏加载状态
+                hideLoadingState();
+            }, 300);
+        }
+
+        // 更新视图按钮状态
+        function updateViewButtons() {
+            if (currentView === 'card') {
+                cardViewBtn.classList.add('active');
+                tableViewBtn.classList.remove('active');
+                cardView.style.display = 'grid';
+                tableView.style.display = 'none';
+            } else {
+                cardViewBtn.classList.remove('active');
+                tableViewBtn.classList.add('active');
+                cardView.style.display = 'none';
+                tableView.style.display = 'block';
+            }
+        }
+
+        // 更新分类标签状态
+        function updateCategoryTags() {
+            categoryFilters.querySelectorAll('.category-tag').forEach(tag => {
+                const category = tag.getAttribute('data-category');
+                if (category === currentCategory) {
+                    tag.classList.add('active');
+                } else {
+                    tag.classList.remove('active');
+                }
+            });
+        }
+
+        // 渲染书籍列表
+        function renderBookList(books) {
+            // 清空现有内容
+            cardView.innerHTML = '';
+            document.getElementById('tableBody').innerHTML = '';
+            
+            // 渲染卡片视图
+            if (currentView === 'card') {
+                books.forEach(book => {
+                    const card = createBookCard(book);
+                    cardView.appendChild(card);
+                });
+            } else {
+                // 渲染表格视图
+                const tableBody = document.getElementById('tableBody');
+                books.forEach(book => {
+                    const row = createBookTableRow(book);
+                    tableBody.appendChild(row);
+                });
+            }
+        }
+
+        // 创建书籍卡片
+        function createBookCard(book) {
+            const card = document.createElement('div');
+            card.className = 'book-card';
+            card.setAttribute('data-id', book.id);
+            
+            // 生成随机封面图片ID
+            const coverId = book.id % 100; // 使用书籍ID的最后两位作为图片ID
+            
+            // 生成星级评分HTML
+            const ratingHtml = generateRatingHtml(book.rating);
+            
+            // 获取笔记数量
+            const noteCount = book.notes ? book.notes.length : 0;
+            
+            card.innerHTML = `
+                <div class="book-card-cover">
+                    <img src="https://picsum.photos/id/${coverId}/300/450" alt="${book.title}">
+                </div>
+                <div class="book-card-body">
+                    <h3 class="book-card-title">${book.title}</h3>
+                    <div class="book-card-meta">
+                        <p><strong>作者：</strong>${book.author}</p>
+                        <p><strong>分类：</strong>${book.categoryName}</p>
+                        <p><strong>评分：</strong>${ratingHtml}</p>
+                    </div>
+                    <div class="book-card-progress">
+                        <div class="progress-label">阅读进度：${book.progress}%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${book.progress}%;"></div>
+                        </div>
+                    </div>
+                    <div class="book-card-stats" style="margin: 10px 0;">
+                        <p><strong>笔记数量：</strong>${noteCount}</p>
+                    </div>
+                    <div class="book-card-footer">
+                        <span class="book-card-date">${book.readDate || '未记录阅读日期'}</span>
+                        <div class="book-card-actions">
+                            <button class="action-icon edit" title="编辑">✏️</button>
+                            <button class="action-icon notes" title="查看笔记">📝</button>
+                            <button class="action-icon delete" title="删除">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 绑定事件
+            card.querySelector('.edit').addEventListener('click', () => showEditBookModal(book.id));
+            card.querySelector('.notes').addEventListener('click', () => showNotesList(book.id));
+            card.querySelector('.delete').addEventListener('click', () => showDeleteConfirm(book.id));
+            
+            return card;
+        }
+
+        // 创建书籍表格行
+        function createBookTableRow(book) {
+            const row = document.createElement('tr');
+            row.setAttribute('data-id', book.id);
+            
+            // 生成星级评分HTML
+            const ratingHtml = generateRatingHtml(book.rating);
+            
+            // 获取笔记数量
+            const noteCount = book.notes ? book.notes.length : 0;
+            
+            row.innerHTML = `
+                <td class="table-book-title">${book.title}</td>
+                <td>${book.author}</td>
+                <td>${book.categoryName}</td>
+                <td>${ratingHtml}</td>
+                <td>
+                    <div class="progress-bar" style="width: 100px;">
+                        <div class="progress-fill" style="width: ${book.progress}%;"></div>
+                    </div>
+                    <span style="font-size: 12px; color: var(--text-secondary);">${book.progress}%</span>
+                </td>
+                <td>${noteCount}</td>
+                <td>${book.readDate || '未记录'}</td>
+                <td>
+                    <div class="table-actions">
+                        <button class="action-icon edit" title="编辑">✏️</button>
+                        <button class="action-icon notes" title="查看笔记">📝</button>
+                        <button class="action-icon delete" title="删除">🗑️</button>
+                    </div>
+                </td>
+            `;
+            
+            // 绑定事件
+            row.querySelector('.edit').addEventListener('click', () => showEditBookModal(book.id));
+            row.querySelector('.notes').addEventListener('click', () => showNotesList(book.id));
+            row.querySelector('.delete').addEventListener('click', () => showDeleteConfirm(book.id));
+            
+            return row;
+        }
+
+        // 生成星级评分HTML
+        function generateRatingHtml(rating) {
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= rating) {
+                    html += '<span style="color: var(--warning-color);">★</span>';
+                } else {
+                    html += '<span style="color: #ddd;">★</span>';
+                }
+            }
+            return html;
+        }
+
+        // 渲染分页
+        function renderPagination(totalPages) {
+            if (totalPages <= 1) {
+                pagination.style.display = 'none';
+                return;
+            }
+            
+            pagination.style.display = 'flex';
+            pageInfo.textContent = `${currentPage} / ${totalPages}`;
+            
+            // 更新分页按钮状态
+            prevPage.disabled = currentPage <= 1;
+            nextPage.disabled = currentPage >= totalPages;
+        }
+
+        // 显示加载状态
+        function showLoadingState() {
+            loadingState.style.display = 'block';
+            cardView.style.display = 'none';
+            tableView.style.display = 'none';
+            emptyState.style.display = 'none';
+            pagination.style.display = 'none';
+        }
+
+        // 隐藏加载状态
+        function hideLoadingState() {
+            loadingState.style.display = 'none';
+        }
+
+        // 切换空状态显示
+        function toggleEmptyState(isEmpty) {
+            if (isEmpty) {
+                emptyState.style.display = 'block';
+                cardView.style.display = 'none';
+                tableView.style.display = 'none';
+                pagination.style.display = 'none';
+            } else {
+                emptyState.style.display = 'none';
+            }
+        }
+
+        // 绑定笔记相关事件
+        function bindNotesEvents() {
+            console.log('bindNotesEvents called');
+            
+            // 重新获取笔记相关DOM元素，确保每次都是最新的
+            const closeNotesModal = notesModal.querySelector('#closeNotesModal');
+            const closeNotesBtn = notesModal.querySelector('#closeNotesBtn');
+            const newNoteBtn = notesModal.querySelector('#newNoteBtn');
+            
+            console.log('Elements found in bindNotesEvents:', {
+                closeNotesModal: !!closeNotesModal,
+                closeNotesBtn: !!closeNotesBtn,
+                newNoteBtn: !!newNoteBtn,
+                currentBookId: currentBookId
+            });
+            
+            // 如果元素不存在，直接返回
+            if (!closeNotesModal || !closeNotesBtn || !newNoteBtn) {
+                console.error('Some modal elements not found in bindNotesEvents');
+                return;
+            }
+            
+            // 简单的事件绑定，移除克隆DOM元素的操作
+            // 直接为当前元素绑定事件
+            const closeNotesModalHandler = () => closeNotesModalFunction();
+            const closeNotesBtnHandler = () => closeNotesModalFunction();
+            
+            // 定义新增笔记按钮的处理函数
+            const newNoteBtnHandler = () => {
+                console.log('newNoteBtn clicked, currentBookId:', currentBookId);
+                if (currentBookId) {
+                    showAddNoteModal(currentBookId);
+                } else {
+                    console.error('currentBookId is not set when newNoteBtn is clicked');
+                }
+            };
+            
+            // 先移除所有事件监听器（使用简单的方式）
+            closeNotesModal.onclick = null;
+            closeNotesBtn.onclick = null;
+            newNoteBtn.onclick = null;
+            
+            // 绑定新的事件监听器
+            closeNotesModal.onclick = closeNotesModalHandler;
+            closeNotesBtn.onclick = closeNotesBtnHandler;
+            newNoteBtn.onclick = newNoteBtnHandler;
+            
+            // 点击模态框外部关闭
+            notesModal.onclick = (e) => {
+                if (e.target === notesModal) closeNotesModalFunction();
+            };
+        }
+        
+        // 关闭笔记模态框函数（重命名以避免命名冲突）
+        function closeNotesModalFunction() {
+            notesModal.style.display = 'none';
+            currentBookId = null;
+            noteEditingId = null;
+        }
+
+        // 注意：closeNotesModalHandler函数已被重命名为closeNotesModalFunction以避免冲突
+
+        // 关闭添加/编辑笔记模态框 - 注意：在showAddNoteModal函数中已有独立的关闭逻辑
+        function closeAddNoteModalHandler() {
+            // 查找并移除动态创建的模态框
+            const existingModal = document.querySelector('.modal');
+            if (existingModal) {
+                document.body.removeChild(existingModal);
+            }
+            noteEditingId = null;
+        }
+
+        // 显示笔记列表 - 函数在前面已完整定义
+
+        // 注意：showAddNoteModal函数在前面已有定义，它动态创建模态框
+        // 编辑笔记的功能将在新笔记模态框中实现
+        function showEditNoteModal(noteId) {
+            const book = books.find(b => b.id === currentBookId);
+            if (!book) return;
+            
+            const note = book.notes.find(n => n.id === noteId);
+            if (!note) return;
+            
+            noteEditingId = noteId;
+            // 调用showAddNoteModal并传入笔记数据进行编辑
+            showAddNoteModal(currentBookId, note);
+        }
+
+        // 修改现有的showAddNoteModal函数以支持编辑功能
+        function showAddNoteModal(bookId, noteToEdit = null) {
+            console.log('showAddNoteModal called with bookId:', bookId, 'noteToEdit:', noteToEdit ? 'Yes' : 'No');
+            
+            if (!bookId) {
+                console.error('showAddNoteModal called without valid bookId');
+                return;
+            }
+            
+            const book = books.find(b => b.id === bookId);
+            if (!book) {
+                console.error('Book not found for id:', bookId);
+                return;
+            }
+            
+            // 创建新增笔记模态框
+            const addNoteModal = document.createElement('div');
+            addNoteModal.className = 'modal';
+            const isEditMode = !!noteToEdit;
+            
+            addNoteModal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title">${isEditMode ? '编辑笔记' : '新增笔记'} - ${book.title}</h2>
+                        <button class="modal-close">&times;</button>
+                    </div>
+                    <form class="note-form">
+                        <div class="form-group">
+                            <label class="form-label" for="noteContent">笔记内容</label>
+                            <textarea class="form-textarea" id="noteContent" name="noteContent" rows="8" required>${isEditMode ? noteToEdit.content : ''}</textarea>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" id="cancelAddNote">取消</button>
+                            <button type="submit" class="btn btn-primary">${isEditMode ? '更新' : '保存'}</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(addNoteModal);
+            
+            // 绑定事件
+            const closeBtn = addNoteModal.querySelector('.modal-close');
+            const cancelBtn = addNoteModal.querySelector('#cancelAddNote');
+            const form = addNoteModal.querySelector('.note-form');
+            
+            // 使用let声明，因为后面需要重新赋值
+            let closeModal = () => {
+                document.body.removeChild(addNoteModal);
+                noteEditingId = null;
+            };
+            
+            closeBtn.addEventListener('click', closeModal);
+            cancelBtn.addEventListener('click', closeModal);
+            addNoteModal.addEventListener('click', (e) => {
+                if (e.target === addNoteModal) {
+                    closeModal();
+                }
+            });
+            
+            // 存储当前正在编辑的笔记ID（如果是编辑模式）
+            if (isEditMode) {
+                noteEditingId = noteToEdit.id;
+            } else {
+                noteEditingId = null;
+            }
+            
+            // 提交表单时调用统一的处理函数
+            form.addEventListener('submit', handleNoteFormSubmit);
+            
+            // 当模态框关闭时，重置当前编辑的笔记ID
+            const originalCloseModal = closeModal;
+            closeModal = function() {
+                originalCloseModal();
+                // 使用setTimeout确保函数完全执行后再重置
+                setTimeout(() => {
+                    noteEditingId = null;
+                }, 0);
+            };
+        }
+
+        // 处理笔记表单提交
+        function handleNoteFormSubmit(e) {
+            e.preventDefault();
+            
+            if (!currentBookId) {
+                closeAddNoteModalHandler();
+                return;
+            }
+            
+            const content = document.getElementById('noteContent').value.trim();
+            if (!content) {
+                showToast('笔记内容不能为空');
+                return;
+            }
+            
+            try {
+                if (noteEditingId) {
+                    // 编辑现有笔记
+                    const note = bookDataManager.getNoteById(noteEditingId);
+                    if (note) {
+                        const updatedNote = { ...note, content };
+                        const success = bookDataManager.updateNote(updatedNote);
+                        
+                        if (success) {
+                            // 重新加载数据以获取最新的书籍和笔记列表
+                            books = bookDataManager.loadBooks();
+                            
+                            // 关闭模态框并重新渲染笔记列表
+                            closeAddNoteModalHandler();
+                            renderNotesList();
+                            
+                            // 显示成功提示
+                            showToast('笔记更新成功');
+                        } else {
+                            showToast('笔记更新失败，请稍后再试');
+                        }
+                    }
+                } else {
+                    // 添加新笔记
+                    const note = {
+                        bookId: currentBookId,
+                        content: content
+                    };
+                    
+                    const newNote = bookDataManager.addNote(note);
+                    
+                    if (newNote) {
+                        // 重新加载数据以获取最新的书籍和笔记列表
+                        books = bookDataManager.loadBooks();
+                        
+                        // 关闭模态框并重新渲染笔记列表
+                        closeAddNoteModalHandler();
+                        renderNotesList();
+                        
+                        // 显示成功提示
+                        showToast('笔记添加成功');
+                    } else {
+                        showToast('笔记添加失败，请稍后再试');
+                    }
+                }
+            } catch (error) {
+                console.error('保存笔记失败:', error);
+                showToast('保存笔记失败，请稍后再试');
+            }
+        }
+
+        // 删除笔记
+        function deleteNote(noteId) {
+            try {
+                // 使用BookDataManager删除笔记
+                const success = bookDataManager.deleteNote(noteId);
+                
+                if (success) {
+                    // 重新加载数据以获取最新的书籍和笔记列表
+                    books = bookDataManager.loadBooks();
+                    
+                    // 重新渲染笔记列表
+                    renderNotesList();
+                    
+                    // 显示成功提示
+                    showToast('笔记删除成功');
+                } else {
+                    // 显示失败提示
+                    showToast('笔记删除失败，请稍后再试');
+                }
+            } catch (error) {
+                console.error('删除笔记失败:', error);
+                showToast('笔记删除失败，请稍后再试');
+            }
+        }
+
+        // 查看笔记详情
+        function viewNoteDetail(noteId) {
+            // 关闭笔记列表模态框
+            closeNotesModalHandler();
+            
+            // 跳转到笔记详情页面
+            window.location.href = `note-detail.html?bookId=${currentBookId}&noteId=${noteId}`;
+        }
+
+        // 渲染笔记列表
+        function renderNotesList() {
+            const book = books.find(b => b.id === currentBookId);
+            if (!book || !book.notes || book.notes.length === 0) {
+                notesList.innerHTML = '<p class="no-notes-message">暂无笔记，点击"添加笔记"开始记录</p>';
+                return;
+            }
+            
+            // 清空列表
+            notesList.innerHTML = '';
+            
+            // 渲染每条笔记
+            book.notes.forEach(note => {
+                const noteItem = document.createElement('div');
+                noteItem.className = 'note-item';
+                
+                // 格式化笔记时间，显示为本地日期时间格式
+                const formattedTime = new Date(note.updatedAt || note.createdAt).toLocaleString('zh-CN');
+                
+                noteItem.innerHTML = `
+                    <div class="note-header">
+                        <span class="note-time">${formattedTime}</span>
+                        <div class="note-actions">
+                            <button class="note-action-btn edit" data-id="${note.id}">编辑</button>
+                            <button class="note-action-btn delete" data-id="${note.id}">删除</button>
+                        </div>
+                    </div>
+                    <div class="note-content">${truncateText(note.content, 200)}</div>
+                `;
+                
+                // 点击笔记内容查看详情
+                noteItem.querySelector('.note-content').addEventListener('click', () => viewNoteDetail(note.id));
+                
+                // 绑定编辑和删除事件
+                noteItem.querySelector('.note-action-btn.edit').addEventListener('click', (e) => {
+                    e.stopPropagation(); // 阻止冒泡，避免触发查看详情事件
+                    showEditNoteModal(note.id);
+                });
+                
+                noteItem.querySelector('.note-action-btn.delete').addEventListener('click', (e) => {
+                    e.stopPropagation(); // 阻止冒泡，避免触发查看详情事件
+                    if (confirm('确定要删除这条笔记吗？')) {
+                        deleteNote(note.id);
+                    }
+                });
+                
+                notesList.appendChild(noteItem);
+            });
+        }
+
+        // 截断文本函数
+        function truncateText(text, maxLength) {
+            if (text.length <= maxLength) return text;
+            return text.substring(0, maxLength) + '...';
+        }
+
+        // 显示Toast提示
+        function showToast(message) {
+            toastMessage.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            
+            // 3秒后隐藏Toast
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 3000);
+        }
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
